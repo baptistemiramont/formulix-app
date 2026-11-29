@@ -10,6 +10,7 @@ import { Error } from "@/components/Error";
 import { Select } from "@/components/form/Select";
 import { HapticButton } from "@/components/HapticButton";
 import { Loader } from "@/components/Loader";
+import { ResultsGrid } from "@/components/ResultsGrid";
 import { RoundsChart } from "@/components/RoundsChart";
 import { StandingsList } from "@/components/StandingsList";
 import { StandingsPodium } from "@/components/StandingsPodium";
@@ -228,6 +229,21 @@ export const Standings: FunctionComponent = () => {
 					rows={listRows}
 					titleLabel={shownChampionship.titleLabel}
 				/>
+				{/* An answer kept from before the API gave the Race results has none to show */}
+				{!isConstructors &&
+					driversChampionship?.standings.some(({ raceResults }) =>
+						raceResults.some(Boolean)
+					) && (
+					<>
+						<p className={css(standingsPageStyle.standingsCaption)}>
+							Results by round
+						</p>
+						<ResultsGrid
+							rounds={driversChampionship.rounds}
+							standings={driversChampionship.standings}
+						/>
+					</>
+				)}
 			</div>
 		);
 	}
