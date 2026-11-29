@@ -1,15 +1,15 @@
 import type { FunctionComponent } from "react";
 
 import { css } from "@/../styled-system/css";
+import { GrandPrixName } from "@/components/GrandPrixName";
 import {
 	GrandsPrixTable,
 	type TGrandsPrixColumn,
 } from "@/components/GrandsPrixTable";
-import { DriverName, NameLink, TeamName } from "@/components/NameLink";
+import { DriverName, TeamName } from "@/components/NameLink";
 import type { TDriverDetailed } from "@/types/driver";
 import type { TTeamDetailed } from "@/types/team";
-import { toFlagUrl } from "@/utils/circuit";
-import { ROUTES, WINS_AND_POLES_PAGE_SIZE } from "@/utils/constants";
+import { WINS_AND_POLES_PAGE_SIZE } from "@/utils/constants";
 
 type TDriverWinOrPole = TDriverDetailed["winsAndPoles"][number];
 type TTeamWinOrPole = TTeamDetailed["winsAndPoles"][number];
@@ -17,60 +17,10 @@ type TTeamWinOrPole = TTeamDetailed["winsAndPoles"][number];
 const TITLE = "Wins and pole positions";
 
 const winsAndPolesStyle = {
-	grandPrix: css({
-		display: "grid",
-		gridTemplateColumns: "auto minmax(0, 1fr)",
-		alignItems: "start",
-		columnGap: 2,
-	}),
-	flag: css({
-		width: 5,
-		height: "auto",
-		marginTop: "5px",
-		borderRadius: "2px",
-		// A thin line keeps the white of a flag apart from the background
-		boxShadow: "0 0 0 1px token(colors.line)",
-	}),
-	circuitName: css({
-		display: "block",
-		color: "textMuted",
-		fontSize: "sm",
-		overflowWrap: "anywhere",
-	}),
 	mark: css({
 		color: "accent",
 	}),
 };
-
-// The Grand Prix leads to its circuit, named under it: Imola hosted the Italian Grand Prix of 1980
-const GrandPrixCell: FunctionComponent<{
-	grandPrix: TDriverWinOrPole | TTeamWinOrPole;
-}> = ({ grandPrix: { name, circuit } }) => (
-	<span className={winsAndPolesStyle.grandPrix}>
-		{circuit.countryCode ? (
-			<img
-				className={winsAndPolesStyle.flag}
-				src={toFlagUrl(circuit.countryCode)}
-				alt=""
-				width="20"
-				loading="lazy"
-			/>
-		) : (
-			<span />
-		)}
-		<span>
-			<NameLink
-				to={ROUTES.CIRCUIT}
-				params={{ circuitSlug: circuit.slug }}
-			>
-				{name}
-			</NameLink>
-			<span className={winsAndPolesStyle.circuitName}>
-				{circuit.name}
-			</span>
-		</span>
-	</span>
-);
 
 const Mark: FunctionComponent<{ isOn: boolean; label: string }> = ({
 	isOn,
@@ -87,7 +37,7 @@ const Mark: FunctionComponent<{ isOn: boolean; label: string }> = ({
 const grandPrixColumn = {
 	label: "Grand Prix",
 	cell: (grandPrix: TDriverWinOrPole | TTeamWinOrPole) => (
-		<GrandPrixCell grandPrix={grandPrix} />
+		<GrandPrixName grandPrix={grandPrix} />
 	),
 	isWide: true,
 };
