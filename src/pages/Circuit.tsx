@@ -1,55 +1,26 @@
-import {
-	type FunctionComponent,
-	type PropsWithChildren,
-	useEffect,
-} from "react";
+import { type FunctionComponent, useEffect } from "react";
 
-import { Link, useParams } from "@tanstack/react-router";
+import { useParams } from "@tanstack/react-router";
 
 import { css } from "@/../styled-system/css";
 import { StatCard } from "@/components/cards/StatCard";
 import { CircuitLayout } from "@/components/CircuitLayout";
 import { Error } from "@/components/Error";
+import {
+	GrandsPrixTable,
+	type TGrandsPrixColumn,
+} from "@/components/GrandsPrixTable";
 import { Loader } from "@/components/Loader";
+import { DriverName, TeamName } from "@/components/NameLink";
 import { ShareButton } from "@/components/ShareButton";
 import { useData } from "@/hooks/useData";
 import { layoutGutters } from "@/styles/layout";
-import { cornerTitle } from "@/styles/title";
 import type { TCircuitDetailed } from "@/types/circuit";
 import { formatLeaders, getLayoutUrl, toFlagUrl } from "@/utils/circuit";
 import { ROUTES } from "@/utils/constants";
 
-type TWinner = TCircuitDetailed["grandsPrix"][number]["winners"][number];
-
-const linkStyle = css({
-	textDecoration: "underline",
-	textDecorationColor: "accent",
-	textUnderlineOffset: "3px",
-	transition: "var(--default-animation)",
-	_hover: {
-		color: "accentText",
-	},
-});
-
-const NameLink: FunctionComponent<
-	PropsWithChildren<{ to: string; params: object }>
-> = ({ to, params, children }) => (
-	<Link to={to} params={params} className={linkStyle}>
-		{children}
-	</Link>
-);
-
-const DriverName: FunctionComponent<{ name: string; slug: string | null }> = ({
-	name,
-	slug,
-}) =>
-	slug ? (
-		<NameLink to={ROUTES.DRIVER} params={{ driverSlug: slug }}>
-			{name}
-		</NameLink>
-	) : (
-		<>{name}</>
-	);
+type TCircuitGrandPrix = TCircuitDetailed["grandsPrix"][number];
+type TWinner = TCircuitGrandPrix["winners"][number];
 
 const TeamNames: FunctionComponent<{ winners: TWinner[] }> = ({ winners }) => {
 	// Drivers sharing the winning car raced for the same team: named once
@@ -60,13 +31,7 @@ const TeamNames: FunctionComponent<{ winners: TWinner[] }> = ({ winners }) => {
 	return teams.map(({ name, slug }, index) => (
 		<span key={name}>
 			{index > 0 && " / "}
-			{slug ? (
-				<NameLink to={ROUTES.TEAM} params={{ teamSlug: slug }}>
-					{name}
-				</NameLink>
-			) : (
-				name
-			)}
+			<TeamName name={name} slug={slug} />
 		</span>
 	));
 };
@@ -183,145 +148,40 @@ export const Circuit: FunctionComponent = () => {
 			display: "grid",
 			gap: 3,
 		},
-		grandsPrixContainer: {
-			display: "grid",
-			gap: 4,
-			lg: {
-				gap: 8,
-			},
-		},
-		grandsPrixTable: {
-			// Rows stack as cards on small screens: a table layout would keep them as wide as their content
-			display: "block",
-			width: "full",
-			borderCollapse: "collapse",
-			textAlign: "left",
-			lg: {
-				display: "table",
-			},
-		},
-		grandsPrixHead: {
-			display: "none",
-			lg: {
-				display: "table-header-group",
-			},
-		},
-		grandsPrixHeadCell: {
-			paddingX: 3,
-			paddingY: 2,
-			color: "textMuted",
-			textStyle: "label",
-			borderBottomWidth: "1px",
-			borderColor: "line",
-		},
-		grandsPrixBody: {
-			display: "grid",
-			gap: 3,
-			lg: {
-				display: "table-row-group",
-			},
-		},
-		grandPrixRow: {
-			display: "grid",
-			gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-			gap: 2,
-			padding: 3,
-			backgroundColor: "surface",
-			lg: {
-				display: "table-row",
-				padding: 0,
-				backgroundColor: "transparent",
-				borderBottomWidth: "1px",
-				borderColor: "line",
-			},
-		},
-		grandPrixCell: {
-			display: "grid",
-			alignContent: "start",
-			lg: {
-				display: "table-cell",
-				paddingX: 3,
-				paddingY: 3,
-			},
-			_before: {
-				content: "attr(data-label)",
-				color: "textMuted",
-				textStyle: "label",
-				lg: {
-					content: "none",
-				},
-			},
-		},
-		grandPrixSeason: {
-			gridColumn: "1 / -1",
-			textStyle: "figure",
-			fontSize: "xl",
-			_before: {
-				display: "none",
-			},
-		},
 	};
 
-	const grandsPrixRows = grandsPrix.map(
-		({ season, round, name: grandPrixName, pole, winners }) => (
-			<tr
-				key={`${season}-${round}`}
-				className={css(circuitPageStyle.grandPrixRow)}
-			>
-				<td
-					className={css(
-						circuitPageStyle.grandPrixCell,
-						circuitPageStyle.grandPrixSeason
-					)}
-				>
-					{season}
-				</td>
-				{hasSeveralNames && (
-					<td
-						data-label="Grand Prix"
-						className={css(circuitPageStyle.grandPrixCell, {
-							gridColumn: "1 / -1",
-						})}
-					>
-						{grandPrixName}
-					</td>
-				)}
-				<td
-					data-label="Winner"
-					className={css(circuitPageStyle.grandPrixCell)}
-				>
-					<span>
-						{winners.map(({ name, slug }, index) => (
-							<span key={name}>
-								{index > 0 && " / "}
-								<DriverName name={name} slug={slug} />
-							</span>
-						))}
+	const grandsPrixColumns: TGrandsPrixColumn<TCircuitGrandPrix>[] = [
+		// A single name would repeat on every line
+		...(hasSeveralNames
+			? [
+					{
+						label: "Grand Prix",
+						cell: ({ name: grandPrixName }: TCircuitGrandPrix) =>
+							grandPrixName,
+						isWide: true,
+					},
+				]
+			: []),
+		{
+			label: "Winner",
+			cell: ({ winners }) =>
+				winners.map(({ name, slug }, index) => (
+					<span key={name}>
+						{index > 0 && " / "}
+						<DriverName name={name} slug={slug} />
 					</span>
-				</td>
-				<td
-					data-label="Team"
-					className={css(circuitPageStyle.grandPrixCell)}
-				>
-					<span>
-						<TeamNames winners={winners} />
-					</span>
-				</td>
-				<td
-					data-label="Pole position"
-					className={css(circuitPageStyle.grandPrixCell)}
-				>
-					<span>
-						{pole ? (
-							<DriverName name={pole.name} slug={pole.slug} />
-						) : (
-							"-"
-						)}
-					</span>
-				</td>
-			</tr>
-		)
-	);
+				)),
+		},
+		{
+			label: "Team",
+			cell: ({ winners }) => <TeamNames winners={winners} />,
+		},
+		{
+			label: "Pole position",
+			cell: ({ pole }) =>
+				pole ? <DriverName name={pole.name} slug={pole.slug} /> : "-",
+		},
+	];
 
 	return (
 		<section className={css(layoutGutters, circuitPageStyle.container)}>
@@ -395,57 +255,11 @@ export const Circuit: FunctionComponent = () => {
 					/>
 				</ul>
 			</div>
-			{grandsPrix.length > 0 && (
-				<div className={css(circuitPageStyle.grandsPrixContainer)}>
-					<h2 className={css(cornerTitle)}>Winners</h2>
-					<table className={css(circuitPageStyle.grandsPrixTable)}>
-						<thead className={css(circuitPageStyle.grandsPrixHead)}>
-							<tr>
-								<th
-									className={css(
-										circuitPageStyle.grandsPrixHeadCell
-									)}
-								>
-									Season
-								</th>
-								{hasSeveralNames && (
-									<th
-										className={css(
-											circuitPageStyle.grandsPrixHeadCell
-										)}
-									>
-										Grand Prix
-									</th>
-								)}
-								<th
-									className={css(
-										circuitPageStyle.grandsPrixHeadCell
-									)}
-								>
-									Winner
-								</th>
-								<th
-									className={css(
-										circuitPageStyle.grandsPrixHeadCell
-									)}
-								>
-									Team
-								</th>
-								<th
-									className={css(
-										circuitPageStyle.grandsPrixHeadCell
-									)}
-								>
-									Pole position
-								</th>
-							</tr>
-						</thead>
-						<tbody className={css(circuitPageStyle.grandsPrixBody)}>
-							{grandsPrixRows}
-						</tbody>
-					</table>
-				</div>
-			)}
+			<GrandsPrixTable
+				title="Winners"
+				grandsPrix={grandsPrix}
+				columns={grandsPrixColumns}
+			/>
 		</section>
 	);
 };

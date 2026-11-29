@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { avatarCreditSchema } from "@/types/schemas/photoCredit";
 import { standingSchema } from "@/types/schemas/standing";
+import { teamWinsAndPolesSchema } from "@/types/schemas/winsAndPoles";
 
 export const teamSchema = z.object({
 	id: z.number(),
@@ -60,4 +61,5 @@ export const teamDetailedSchema = z.object({
 		})
 	),
 	standings: z.array(standingSchema),
+	...teamWinsAndPolesSchema,
 });
