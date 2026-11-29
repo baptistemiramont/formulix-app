@@ -18,6 +18,7 @@ import { Pagination } from "@/components/Pagination";
 import { TeamSeasonRounds } from "@/components/SeasonRounds";
 import { ShareButton } from "@/components/ShareButton";
 import { StandingsChart } from "@/components/StandingsChart";
+import { TeamWinsAndPoles } from "@/components/WinsAndPoles";
 import { useData } from "@/hooks/useData";
 import { layoutGutters } from "@/styles/layout";
 import { cornerTitle } from "@/styles/title";
@@ -128,6 +129,9 @@ export const Team: FunctionComponent = () => {
 		teamDetails,
 		drivers,
 		standings,
+		grandPrixWins,
+		polePositions,
+		winsAndPoles,
 	} = team;
 
 	const teamColor = toTeamColor(color);
@@ -306,6 +310,20 @@ export const Team: FunctionComponent = () => {
 							value={worldChampionships}
 							accentColor={teamColor}
 						/>
+						{grandPrixWins !== null && (
+							<StatCard
+								label="Grand Prix wins"
+								value={grandPrixWins}
+								accentColor={teamColor}
+							/>
+						)}
+						{polePositions !== null && (
+							<StatCard
+								label="Pole positions"
+								value={polePositions}
+								accentColor={teamColor}
+							/>
+						)}
 						<StatCard
 							label="First team entry"
 							value={yearOfStart}
@@ -358,6 +376,10 @@ export const Team: FunctionComponent = () => {
 				</div>
 			)}
 			{/* Keyed by team: another team's page starts each section from its first page */}
+			<TeamWinsAndPoles
+				key={`${teamSlug}-wins-and-poles`}
+				winsAndPoles={winsAndPoles}
+			/>
 			<DriversSection
 				key={`${teamSlug}-current`}
 				title="Team's current drivers"
