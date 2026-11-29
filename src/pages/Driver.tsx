@@ -5,6 +5,7 @@ import { useParams } from "@tanstack/react-router";
 import { css } from "@/../styled-system/css";
 import { Card } from "@/components/cards/Card";
 import { StatCard } from "@/components/cards/StatCard";
+import { Firsts, RecentForm } from "@/components/Career";
 import { Error } from "@/components/Error";
 import { Loader } from "@/components/Loader";
 import { DriverSeasonRounds } from "@/components/SeasonRounds";
@@ -15,7 +16,7 @@ import { useData } from "@/hooks/useData";
 import { layoutGutters } from "@/styles/layout";
 import { cornerTitle } from "@/styles/title";
 import { ROUTES } from "@/utils/constants";
-import { formatBirth } from "@/utils/driver";
+import { formatBestFinish, formatBirth } from "@/utils/driver";
 import { listDriverBands, nameDriverSeason } from "@/utils/standings";
 import { getTeamColor } from "@/utils/team";
 
@@ -62,6 +63,11 @@ export const Driver: FunctionComponent = () => {
 		grandPrixParticipation,
 		grandPrixWins,
 		polePositions,
+		fastestLaps,
+		retirements,
+		bestFinish,
+		firsts,
+		recentForm,
 		raceNumber,
 		code,
 		dateOfBirth,
@@ -312,14 +318,36 @@ export const Driver: FunctionComponent = () => {
 							value={podiums}
 							accentColor={currentTeamColor}
 						/>
+						{fastestLaps !== null && (
+							<StatCard
+								label="Fastest laps since 2004"
+								value={fastestLaps}
+								accentColor={currentTeamColor}
+							/>
+						)}
 						<StatCard
 							label="GP participations"
 							value={grandPrixParticipation}
 							accentColor={currentTeamColor}
 						/>
+						{bestFinish !== null && (
+							<StatCard
+								label="Best finish"
+								value={formatBestFinish(bestFinish)}
+								accentColor={currentTeamColor}
+							/>
+						)}
+						{retirements !== null && (
+							<StatCard
+								label="Retirements"
+								value={retirements}
+								accentColor={currentTeamColor}
+							/>
+						)}
 					</ul>
 				</div>
 			</div>
+			{recentForm && <RecentForm recentForm={recentForm} />}
 			{standings.length > 0 && (
 				<div className={css(driverPageStyle.driverCareerContainer)}>
 					<h2 className={css(cornerTitle)}>
@@ -346,6 +374,7 @@ export const Driver: FunctionComponent = () => {
 					/>
 				</div>
 			)}
+			<Firsts firsts={firsts} />
 			<DriverWinsAndPoles
 				// Another driver's page starts from their first page
 				key={driver.slug}
