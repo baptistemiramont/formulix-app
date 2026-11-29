@@ -37,6 +37,9 @@ export const FILTER_STORAGE_KEYS = {
 // A team's drivers by section, whole rows on two, three and four columns alike
 export const TEAM_DRIVERS_PAGE_SIZE = 12;
 
+// The Grands Prix a driver or a team won or started from pole position, a page at a time: Ferrari has hundreds
+export const WINS_AND_POLES_PAGE_SIZE = 20;
+
 export const PAGE_STORAGE_KEYS = {
 	DRIVERS: "formulix-drivers-page",
 	TEAMS: "formulix-teams-page",

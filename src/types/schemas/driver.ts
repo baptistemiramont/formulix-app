@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { avatarCreditSchema } from "@/types/schemas/photoCredit";
 import { standingSchema } from "@/types/schemas/standing";
+import { driverWinsAndPolesSchema } from "@/types/schemas/winsAndPoles";
 
 export const driverSchema = z.object({
 	id: z.number(),
@@ -59,4 +60,5 @@ export const driverDetailedSchema = z.object({
 			),
 		})
 	),
+	...driverWinsAndPolesSchema,
 });

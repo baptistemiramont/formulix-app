@@ -10,6 +10,7 @@ import { Loader } from "@/components/Loader";
 import { DriverSeasonRounds } from "@/components/SeasonRounds";
 import { ShareButton } from "@/components/ShareButton";
 import { StandingsChart } from "@/components/StandingsChart";
+import { DriverWinsAndPoles } from "@/components/WinsAndPoles";
 import { useData } from "@/hooks/useData";
 import { layoutGutters } from "@/styles/layout";
 import { cornerTitle } from "@/styles/title";
@@ -59,12 +60,15 @@ export const Driver: FunctionComponent = () => {
 		worldChampionshipsTitle,
 		podiums,
 		grandPrixParticipation,
+		grandPrixWins,
+		polePositions,
 		raceNumber,
 		code,
 		dateOfBirth,
 		wikipediaUrl,
 		teams,
 		standings,
+		winsAndPoles,
 	} = driver;
 
 	const currentTeamSlug = teams.find(
@@ -289,6 +293,20 @@ export const Driver: FunctionComponent = () => {
 							value={worldChampionshipsTitle}
 							accentColor={currentTeamColor}
 						/>
+						{grandPrixWins !== null && (
+							<StatCard
+								label="Grand Prix wins"
+								value={grandPrixWins}
+								accentColor={currentTeamColor}
+							/>
+						)}
+						{polePositions !== null && (
+							<StatCard
+								label="Pole positions"
+								value={polePositions}
+								accentColor={currentTeamColor}
+							/>
+						)}
 						<StatCard
 							label="Podiums"
 							value={podiums}
@@ -328,6 +346,11 @@ export const Driver: FunctionComponent = () => {
 					/>
 				</div>
 			)}
+			<DriverWinsAndPoles
+				// Another driver's page starts from their first page
+				key={driver.slug}
+				winsAndPoles={winsAndPoles}
+			/>
 			<div className={css(driverPageStyle.driverTeamsContainer)}>
 				<h2 className={css(cornerTitle)}>
 					{firstName} {lastName}'s team(s)
