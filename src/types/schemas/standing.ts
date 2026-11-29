@@ -27,6 +27,13 @@ export const afterRoundSchema = z.object({
 	points: z.number(),
 });
 
+// A driver's Race result at a Grand Prix: their place or how the race ended, and the points it scored
+export const raceResultSchema = z.object({
+	// As race results classify it: a place ("1"), retired ("R"), disqualified ("D"), not classified ("N")...
+	result: z.string(),
+	points: z.number(),
+});
+
 // A season's standing, whose season and finality the championship gives once for all
 const championshipStandingSchema = standingSchema
 	.omit({
@@ -58,6 +65,9 @@ export const driversChampionshipSchema = championshipSchema.extend({
 				avatar: z.string(),
 				avatarCredit: avatarCreditSchema,
 			}),
+			// At each of the championship's rounds, in their order: null where the driver was not entered
+			// Empty in an answer kept from before the API gave them
+			raceResults: z.array(raceResultSchema.nullable()).default([]),
 			// The team the driver ended the season with, under its name of that season
 			team: z.object({
 				name: z.string(),

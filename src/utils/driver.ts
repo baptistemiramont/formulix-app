@@ -76,3 +76,39 @@ export function formatBestFinish({
 }): string {
 	return `P${position} ×${count}`;
 }
+
+// How a Race result shows in a season's results: a colour for each
+export type TResultCategory =
+	| "win"
+	| "podium"
+	| "points"
+	| "finished"
+	| "retired"
+	| "disqualified"
+	| "notStarted";
+
+export function classifyResult({
+	result,
+	points,
+}: {
+	result: string;
+	points: number;
+}): TResultCategory {
+	if (isPlace(result)) {
+		if (result === "1") return "win";
+		if (isPodiumResult(result)) return "podium";
+
+		return points > 0 ? "points" : "finished";
+	}
+
+	// Still running but too far behind to be classified: it ends as a retirement does, without a place
+	if (result === "R" || result === "N") return "retired";
+	if (result === "D" || result === "E") return "disqualified";
+
+	return "notStarted";
+}
+
+// A place alone, where the column says what it is: "3", "DNF"
+export function formatShortResult(result: string): string {
+	return isPlace(result) ? result : formatResult(result);
+}
