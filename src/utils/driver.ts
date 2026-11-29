@@ -27,3 +27,52 @@ export function toPortraitType(
 ): "photo" | "avatar" {
 	return avatarCredit ? "photo" : "avatar";
 }
+
+// How race results classify a Grand Prix the driver did not finish at a place, as F1 shortens it and in full
+const RESULT_NAMES: Record<string, [string, string]> = {
+	R: ["DNF", "Retired"],
+	D: ["DSQ", "Disqualified"],
+	E: ["EX", "Excluded"],
+	N: ["NC", "Not classified"],
+	W: ["DNS", "Did not start"],
+	F: ["DNQ", "Did not qualify"],
+};
+
+function isPlace(result: string): boolean {
+	return /^\d+$/.test(result);
+}
+
+// A place as "P3", anything else as F1 shortens it: "DNF", "DSQ"
+export function formatResult(result: string): string {
+	return isPlace(result) ? `P${result}` : (RESULT_NAMES[result]?.[0] ?? result);
+}
+
+// The result in full, for a screen reader or a tooltip: "3rd place", "Retired"
+export function describeResult(result: string): string {
+	if (!isPlace(result)) return RESULT_NAMES[result]?.[1] ?? result;
+
+	const place = Number(result);
+	const suffix =
+		place % 100 >= 11 && place % 100 <= 13
+			? "th"
+			: ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[
+					place % 10
+				] ?? "th";
+
+	return `${place}${suffix} place`;
+}
+
+export function isPodiumResult(result: string): boolean {
+	return isPlace(result) && Number(result) <= 3;
+}
+
+// The highest place and how many times: "P6 ×2"
+export function formatBestFinish({
+	position,
+	count,
+}: {
+	position: number;
+	count: number;
+}): string {
+	return `P${position} ×${count}`;
+}
