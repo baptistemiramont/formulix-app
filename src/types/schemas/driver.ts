@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { driverCareerSchema } from "@/types/schemas/career";
 import { avatarCreditSchema } from "@/types/schemas/photoCredit";
 import { standingSchema } from "@/types/schemas/standing";
 import { driverWinsAndPolesSchema } from "@/types/schemas/winsAndPoles";
@@ -61,4 +62,5 @@ export const driverDetailedSchema = z.object({
 		})
 	),
 	...driverWinsAndPolesSchema,
+	...driverCareerSchema,
 });
