@@ -5,23 +5,38 @@ on:
         branches:
             - main
 
+# A deployment publishes the app and reloads nginx: the next one waits for it rather than cutting it off
+concurrency:
+    group: production
+    cancel-in-progress: false
+
+permissions:
+    contents: read
+
 jobs:
     deploy:
         runs-on: ubuntu-latest
         steps:
-            - name: Checkout
-              uses: actions/checkout@v2
+            - name: Checkout code
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  # The token would otherwise sit in .git/config
+                  persist-credentials: false
 
             - name: Setup Node.js environment
-              uses: actions/setup-node@v2
+              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
               with:
-                  node-version: 20
+                  node-version-file: .nvmrc
+                  cache: npm
 
+            # Through the environment rather than in the command: the variable's text never runs as shell
             - name: Create .env file
-              run: echo "${{ vars.ENV_VARS }}" > .env
+              env:
+                  ENV_VARS: ${{ vars.ENV_VARS }}
+              run: printf '%s\n' "$ENV_VARS" > .env
 
             - name: Install dependencies
-              run: npm install
+              run: npm ci
 
             - name: Run ESLint
               run: npm run lint
@@ -29,16 +44,40 @@ jobs:
             - name: Build project
               run: npm run build
 
-            - name: Setup SSH
-              uses: webfactory/ssh-agent@v0.5.3
+            - name: Reach the server
+              uses: ./.github/actions/ssh-server
               with:
                   ssh-private-key: ${{ secrets.SERVER_SSH_KEY }}
+                  server-ip: ${{ secrets.SERVER_IP }}
+                  server-host-key: ${{ secrets.SERVER_HOST_KEY }}
 
-            - name: Add server to known hosts and create remote directory
+            - name: Rsync build to the server
               run: |
-                  ssh -o StrictHostKeyChecking=no -t ubuntu@${{ secrets.SERVER_IP }} << 'EOF'
-                    mkdir -p ~/formulix-app
-                  EOF
+                  ssh server 'mkdir -p ~/formulix-app'
+                  rsync -rtgovh --delete --progress --chmod=a-w ./dist/ server:~/formulix-app/
 
-            - name: Rsync build to VPS
-              run: rsync -rtgovh --delete --progress --chmod=a-w -e "ssh -o StrictHostKeyChecking=no" ./dist/ ubuntu@${{ secrets.SERVER_IP }}:~/formulix-app/
+            # The previous virtual host comes back should nginx turn the new one down: the site never goes without one
+            - name: Install the nginx virtual host
+              env:
+                  NGINX_SITE_PATH: ${{ vars.NGINX_SITE_PATH }}
+              run: |
+                  if [ -z "$NGINX_SITE_PATH" ]; then
+                    echo "::warning::The NGINX_SITE_PATH variable is missing: site.nginx is not installed"
+                    exit 0
+                  fi
+                  scp site.nginx server:~/formulix-app.nginx
+                  ssh server "bash -s -- $(printf '%q' "$NGINX_SITE_PATH")" << 'EOF'
+                    set -e
+                    site="$1"
+                    previous=~/formulix-app.nginx.previous
+                    # A copy left by an earlier deployment would otherwise come back in place of the current one
+                    sudo -n rm -f "$previous"
+                    if sudo -n test -f "$site"; then sudo -n cp "$site" "$previous"; fi
+                    sudo -n cp ~/formulix-app.nginx "$site"
+                    if ! sudo -n nginx -t; then
+                      if [ -f "$previous" ]; then sudo -n cp "$previous" "$site"; else sudo -n rm -f "$site"; fi
+                      echo "nginx turned the new virtual host down: the previous one is back"
+                      exit 1
+                    fi
+                    sudo -n systemctl reload nginx
+                  EOF

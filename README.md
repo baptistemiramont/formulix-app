@@ -62,7 +62,7 @@
 
 The app reads its data from the Formulix API, a separate private service: running it locally takes the API's URL and a key.
 
-Requirements: Node.js 20.19 or later (or 22.12 or later) and npm.
+Requirements: Node.js 24, as `.nvmrc` gives it, and npm.
 
 1. Set the environment variables:
 
@@ -124,7 +124,12 @@ scripts/          Circuit layout and world map generation
 
 ## Deployment
 
-Every push to `main` runs ESLint, builds the app and publishes `dist/` to the server over rsync. The nginx virtual host lives in [`site.nginx`](site.nginx).
+Every push to `main` runs ESLint, builds the app and publishes `dist/` to the server over rsync, then installs the nginx virtual host, [`site.nginx`](site.nginx), and reloads nginx.
+
+- The workflow gets a read-only token and uses actions pinned to a commit, which Dependabot keeps up to date. It checks the server's host key against the `SERVER_HOST_KEY` repository secret, the line `cat /etc/ssh/ssh_host_ed25519_key.pub` prints on the server; without it, it trusts the key the server presents and warns about it.
+- The virtual host goes to the path the `NGINX_SITE_PATH` repository variable gives, the file nginx reads on the server; without it, the step is skipped with a warning. Should `nginx -t` turn the new one down, the previous one comes back and the deployment fails. The `ubuntu` user needs `sudo` without a password for `cp`, `rm`, `test`, `nginx -t` and `systemctl reload nginx`.
+- nginx sends the security headers on every answer, among them a content security policy that only lets the page load from the app itself, the API and Iconify, for the flags and icons. No script runs inline: the theme is set by `public/theme.js`, and Zod validates without probing for `eval` (`src/utils/zod.ts`).
+- Vite's hashed files in `/assets/` are kept for a year as immutable, every other file is checked again on each load.
 
 ## Credits
 
