@@ -9,6 +9,8 @@ export const ROUTES = {
 	HOME: "/",
 	STANDINGS: "/standings",
 	DRIVERS: "/drivers",
+	// Two drivers side by side, their slugs in the address: a comparison is shared as a link
+	COMPARE: "/drivers/compare",
 	DRIVER: "/drivers/$driverSlug",
 	TEAMS: "/teams",
 	TEAM: "/teams/$teamSlug",

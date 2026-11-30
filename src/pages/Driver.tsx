@@ -6,6 +6,7 @@ import { css } from "@/../styled-system/css";
 import { Card } from "@/components/cards/Card";
 import { StatCard } from "@/components/cards/StatCard";
 import { Firsts, RecentForm } from "@/components/Career";
+import { CompareLink } from "@/components/CompareLink";
 import { Error } from "@/components/Error";
 import { Loader } from "@/components/Loader";
 import { DriverSeasonRounds } from "@/components/SeasonRounds";
@@ -287,7 +288,10 @@ export const Driver: FunctionComponent = () => {
 							)}
 						</div>
 					)}
-					<ShareButton title={`${firstName} ${lastName}`} />
+					<div className={css({ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 2 })}>
+						<ShareButton title={`${firstName} ${lastName}`} />
+						<CompareLink driverSlug={driver.slug} />
+					</div>
 				</div>
 				<div className={css(driverPageStyle.driverStatListContainer)}>
 					<ul className={css(driverPageStyle.driverStatList)}>
