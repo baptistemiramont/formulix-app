@@ -1,14 +1,21 @@
+# How long each file is kept: Vite's hashed assets for a year, as a new build gives them a new name, everything else checked again on each load
+# Outside the server blocks, as the file is included within nginx's http block: a location that adds a header would drop the security headers below
+map $uri $formulix_app_cache_control {
+    ~^/assets/  "public, max-age=31536000, immutable";
+    default     "no-cache";
+}
+
 server {
     listen 80;
     listen [::]:80;
     server_name formulix.baptistemiramont.fr;
-    
+
     location /.well-known/acme-challenge/ {
         root /var/www/html;
         allow all;
         try_files $uri =404;
     }
-    
+
     location / {
         return 301 https://$host$request_uri;
     }
@@ -26,9 +33,17 @@ server {
     ssl_prefer_server_ciphers on;
     ssl_ciphers HIGH:!aNULL:!MD5;
 
+    # On every answer, error pages included; no location below adds a header of its own, which would drop these
     add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
-    add_header X-Frame-Options DENY;
-    add_header X-Content-Type-Options nosniff;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Cross-Origin-Opener-Policy "same-origin" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()" always;
+    # The app's own files, the API's answers and images, and Iconify's flags and icons; styles inline for the colours set as style attributes
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://api.baptistemiramont.fr https://api.iconify.design; connect-src 'self' https://api.baptistemiramont.fr https://api.iconify.design; font-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests" always;
+    # Not on an error: a missing asset kept for a year would break the page that asks for it, as when it comes mid-deployment
+    add_header Cache-Control $formulix_app_cache_control;
 
     location /.well-known/acme-challenge/ {
         root /var/www/html;
@@ -39,8 +54,14 @@ server {
     root /home/ubuntu/formulix-app;
     index index.html;
 
+    # A route of the app falls back to index.html, whose $uri then names it, so that it is never kept
     location / {
         try_files $uri /index.html;
+    }
+
+    # A hashed asset that is missing is a 404, not the app: a page asking for an old one fails plainly
+    location /assets/ {
+        try_files $uri =404;
     }
 
     error_log /var/log/nginx/formulix.baptistemiramont.fr-error.log;
