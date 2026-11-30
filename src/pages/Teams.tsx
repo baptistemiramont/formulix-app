@@ -8,9 +8,11 @@ import { SegmentedControl } from "@/components/form/SegmentedControl";
 import { ToggleButton } from "@/components/form/ToggleButton";
 import { Loader } from "@/components/Loader";
 import { Pagination } from "@/components/Pagination";
+import { SharesOfWinsChart } from "@/components/SharesOfWinsChart";
 import { useFilter } from "@/hooks/useFilter";
 import { useListPage } from "@/hooks/useListPage";
 import { usePage } from "@/hooks/usePage";
+import { useRecords } from "@/hooks/useRecords";
 import { useSearchQuery } from "@/hooks/useSearchQuery";
 import { layoutGutters } from "@/styles/layout";
 import { cornerTitle } from "@/styles/title";
@@ -24,6 +26,8 @@ import { OFFLINE_MESSAGES } from "@/utils/offline";
 import { toTeamColor } from "@/utils/team";
 
 export const Teams: FunctionComponent = () => {
+	// The Records carry each team's Share of wins, kept offline along with them
+	const { data: records } = useRecords();
 	const [search, setSearch] = useFilter(FILTER_STORAGE_KEYS.TEAMS_SEARCH);
 	const [status, setStatus] = useFilter(FILTER_STORAGE_KEYS.TEAMS_STATUS);
 	const [titled, setTitled] = useFilter(FILTER_STORAGE_KEYS.TEAMS_TITLED);
@@ -120,6 +124,7 @@ export const Teams: FunctionComponent = () => {
 	return (
 		<section className={css(layoutGutters, teamsPageStyle.container)}>
 			<h1 className={css(cornerTitle)}>Teams</h1>
+			{records && <SharesOfWinsChart sharesOfWins={records.sharesOfWins} />}
 			<FilterPanel
 				search={{
 					id: "teams-search",
