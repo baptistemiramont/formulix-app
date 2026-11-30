@@ -40,6 +40,9 @@ export const TEAM_DRIVERS_PAGE_SIZE = 12;
 // The Grands Prix a driver or a team won or started from pole position, a page at a time: Ferrari has hundreds
 export const WINS_AND_POLES_PAGE_SIZE = 20;
 
+// A driver's Teammate duels, a page at a time: a long career meets dozens of teammates
+export const TEAMMATE_DUELS_PAGE_SIZE = 10;
+
 export const PAGE_STORAGE_KEYS = {
 	DRIVERS: "formulix-drivers-page",
 	TEAMS: "formulix-teams-page",

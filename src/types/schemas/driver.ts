@@ -63,4 +63,25 @@ export const driverDetailedSchema = z.object({
 	),
 	...driverWinsAndPolesSchema,
 	...driverCareerSchema,
+	// Season by season and Teammate by Teammate, the latest season first; empty in an answer kept from before the API gave them
+	teammateDuels: z
+		.array(
+			z.object({
+				season: z.number(),
+				teammate: z.object({
+					firstName: z.string(),
+					lastName: z.string(),
+					slug: z.string(),
+				}),
+				team: z.object({
+					name: z.string(),
+					slug: z.string().nullable(),
+				}),
+				grandsPrix: z.number(),
+				race: z.object({ ahead: z.number(), behind: z.number() }),
+				grid: z.object({ ahead: z.number(), behind: z.number() }),
+				points: z.object({ driver: z.number(), teammate: z.number() }),
+			})
+		)
+		.default([]),
 });
