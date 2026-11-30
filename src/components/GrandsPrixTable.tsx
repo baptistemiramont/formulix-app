@@ -18,6 +18,8 @@ type TGrandsPrixTableProps<T> = {
 	columns: TGrandsPrixColumn<T>[];
 	// A long list comes a page at a time, and a new page shows from the title; without it, every Grand Prix shows
 	pageSize?: number;
+	// What tells the rows apart, the season and round by default
+	rowKey?: (row: T) => string;
 };
 
 const tableStyle = {
@@ -107,11 +109,12 @@ const tableStyle = {
 };
 
 // Grands Prix in a table on wide screens, in cards on small ones, the season heading each of them
-export function GrandsPrixTable<T extends { season: number; round: number }>({
+export function GrandsPrixTable<T extends { season: number; round?: number }>({
 	title,
 	grandsPrix,
 	columns,
 	pageSize,
+	rowKey = ({ season, round }) => `${season}-${round}`,
 }: TGrandsPrixTableProps<T>): ReactNode {
 	const [page, setPage] = useState(1);
 	const containerRef = useRef<HTMLDivElement>(null);
@@ -140,7 +143,7 @@ export function GrandsPrixTable<T extends { season: number; round: number }>({
 				<tbody className={tableStyle.body}>
 					{shownGrandsPrix.map((grandPrix) => (
 						<tr
-							key={`${grandPrix.season}-${grandPrix.round}`}
+							key={rowKey(grandPrix)}
 							className={tableStyle.row}
 						>
 							<td className={css(tableStyle.cell, tableStyle.season)}>
