@@ -2,19 +2,10 @@ import {
 	createRootRoute,
 	createRoute,
 	createRouter,
+	lazyRouteComponent,
 } from "@tanstack/react-router";
 
 import { App } from "@/App";
-import { Circuit } from "@/pages/Circuit";
-import { Circuits } from "@/pages/Circuits";
-import { Compare } from "@/pages/Compare";
-import { Driver } from "@/pages/Driver";
-import { Drivers } from "@/pages/Drivers";
-import { Home } from "@/pages/Home";
-import { NotFound } from "@/pages/NotFound";
-import { Standings } from "@/pages/Standings";
-import { Team } from "@/pages/Team";
-import { Teams } from "@/pages/Teams";
 import type { TCompareSearch } from "@/types/compare";
 import { ROUTES } from "@/utils/constants";
 
@@ -22,31 +13,32 @@ const rootRoute = createRootRoute({
 	component: () => <App />,
 });
 
+// Each page is a chunk of its own, loaded when its route is reached: the first visit only downloads the page it opens
 const routeTree = rootRoute.addChildren([
 	createRoute({
 		getParentRoute: () => rootRoute,
 		path: ROUTES.HOME,
-		component: () => <Home />,
+		component: lazyRouteComponent(() => import("@/pages/Home"), "Home"),
 	}),
 	createRoute({
 		getParentRoute: () => rootRoute,
 		path: ROUTES.STANDINGS,
-		component: () => <Standings />,
+		component: lazyRouteComponent(() => import("@/pages/Standings"), "Standings"),
 	}),
 	createRoute({
 		getParentRoute: () => rootRoute,
 		path: ROUTES.TEAMS,
-		component: () => <Teams />,
+		component: lazyRouteComponent(() => import("@/pages/Teams"), "Teams"),
 	}),
 	createRoute({
 		getParentRoute: () => rootRoute,
 		path: ROUTES.TEAM,
-		component: () => <Team />,
+		component: lazyRouteComponent(() => import("@/pages/Team"), "Team"),
 	}),
 	createRoute({
 		getParentRoute: () => rootRoute,
 		path: ROUTES.DRIVERS,
-		component: () => <Drivers />,
+		component: lazyRouteComponent(() => import("@/pages/Drivers"), "Drivers"),
 	}),
 	createRoute({
 		getParentRoute: () => rootRoute,
@@ -56,27 +48,27 @@ const routeTree = rootRoute.addChildren([
 			a: typeof search.a === "string" ? search.a : undefined,
 			b: typeof search.b === "string" ? search.b : undefined,
 		}),
-		component: () => <Compare />,
+		component: lazyRouteComponent(() => import("@/pages/Compare"), "Compare"),
 	}),
 	createRoute({
 		getParentRoute: () => rootRoute,
 		path: ROUTES.DRIVER,
-		component: () => <Driver />,
+		component: lazyRouteComponent(() => import("@/pages/Driver"), "Driver"),
 	}),
 	createRoute({
 		getParentRoute: () => rootRoute,
 		path: ROUTES.CIRCUITS,
-		component: () => <Circuits />,
+		component: lazyRouteComponent(() => import("@/pages/Circuits"), "Circuits"),
 	}),
 	createRoute({
 		getParentRoute: () => rootRoute,
 		path: ROUTES.CIRCUIT,
-		component: () => <Circuit />,
+		component: lazyRouteComponent(() => import("@/pages/Circuit"), "Circuit"),
 	}),
 	createRoute({
 		getParentRoute: () => rootRoute,
 		path: "*",
-		component: () => <NotFound />,
+		component: lazyRouteComponent(() => import("@/pages/NotFound"), "NotFound"),
 	}),
 ]);
 
@@ -86,6 +78,8 @@ export const router = createRouter({
 	// Overrides the smooth scroll of the page, the new page shows up already in place
 	scrollRestorationBehavior: "instant",
 	defaultViewTransition: true,
+	// A page's chunk loads as soon as a link to it is hovered or touched: navigating never waits for it
+	defaultPreload: "intent",
 });
 
 declare module "@tanstack/react-router" {
