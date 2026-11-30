@@ -63,6 +63,15 @@ export const driverDetailedSchema = z.object({
 	),
 	...driverWinsAndPolesSchema,
 	...driverCareerSchema,
+	// The Grand Prix wins and Podiums after each GP start, the first at index 0, and the GP start each season began with
+	// Empty in an answer kept from before the API gave it
+	careerProgression: z
+		.object({
+			wins: z.array(z.number()),
+			podiums: z.array(z.number()),
+			seasons: z.array(z.object({ season: z.number(), start: z.number() })),
+		})
+		.default({ wins: [], podiums: [], seasons: [] }),
 	// Season by season and Teammate by Teammate, the latest season first; empty in an answer kept from before the API gave them
 	teammateDuels: z
 		.array(
