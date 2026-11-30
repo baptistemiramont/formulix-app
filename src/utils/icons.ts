@@ -10,6 +10,7 @@ import chevronRight from "@iconify-icons/mdi/chevron-right";
 import close from "@iconify-icons/mdi/close";
 import cloudCheckOutline from "@iconify-icons/mdi/cloud-check-outline";
 import cloudOffOutline from "@iconify-icons/mdi/cloud-off-outline";
+import compareHorizontal from "@iconify-icons/mdi/compare-horizontal";
 import flagCheckered from "@iconify-icons/mdi/flag-checkered";
 import goKartTrack from "@iconify-icons/mdi/go-kart-track";
 import home from "@iconify-icons/mdi/home";
@@ -40,6 +41,7 @@ const ICONS = {
 	"chevron-left": chevronLeft,
 	"chevron-right": chevronRight,
 	close,
+	"compare-horizontal": compareHorizontal,
 	"cloud-check-outline": cloudCheckOutline,
 	"cloud-off-outline": cloudOffOutline,
 	"flag-checkered": flagCheckered,

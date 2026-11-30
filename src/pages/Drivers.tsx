@@ -2,6 +2,7 @@ import { type FunctionComponent, type ReactNode } from "react";
 
 import { css } from "@/../styled-system/css";
 import { Card } from "@/components/cards/Card";
+import { CompareLink } from "@/components/CompareLink";
 import { Error } from "@/components/Error";
 import { FilterPanel } from "@/components/form/FilterPanel";
 import { Select } from "@/components/form/Select";
@@ -139,6 +140,9 @@ export const Drivers: FunctionComponent = () => {
 	return (
 		<section className={css(layoutGutters, driversPageStyle.container)}>
 			<h1 className={css(cornerTitle)}>Drivers</h1>
+			<div className={css({ display: "flex" })}>
+				<CompareLink label="Compare drivers" />
+			</div>
 			<FilterPanel
 				search={{
 					id: "drivers-search",
