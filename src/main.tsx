@@ -1,3 +1,7 @@
+// Before anything that builds a schema
+import "./utils/zod";
+import "./utils/icons";
+
 import React from "react";
 
 import {
@@ -11,8 +15,6 @@ import ReactDOM from "react-dom/client";
 import { router } from "./router/router";
 
 import "./index.css";
-
-import "./utils/icons";
 
 const rootElement = document.getElementById("app");
 

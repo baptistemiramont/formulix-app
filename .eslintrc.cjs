@@ -67,6 +67,8 @@ module.exports = {
 			"error",
 			{
 				groups: [
+					// Side effects first: the settings they make apply to the modules imported after them
+					["^\\u0000"],
 					["^react$", "^react-dom$"],
 					["^@?\\w"],
 					["^@/"],
