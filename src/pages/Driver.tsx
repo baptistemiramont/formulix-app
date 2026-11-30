@@ -11,6 +11,7 @@ import { Loader } from "@/components/Loader";
 import { DriverSeasonRounds } from "@/components/SeasonRounds";
 import { ShareButton } from "@/components/ShareButton";
 import { StandingsChart } from "@/components/StandingsChart";
+import { TeammateDuels } from "@/components/TeammateDuels";
 import { DriverWinsAndPoles } from "@/components/WinsAndPoles";
 import { useData } from "@/hooks/useData";
 import { layoutGutters } from "@/styles/layout";
@@ -68,6 +69,7 @@ export const Driver: FunctionComponent = () => {
 		bestFinish,
 		firsts,
 		recentForm,
+		teammateDuels,
 		raceNumber,
 		code,
 		dateOfBirth,
@@ -375,6 +377,11 @@ export const Driver: FunctionComponent = () => {
 				</div>
 			)}
 			<Firsts firsts={firsts} />
+			<TeammateDuels
+				// Another driver's page starts from their first page
+				key={`${driver.slug}-duels`}
+				teammateDuels={teammateDuels}
+			/>
 			<DriverWinsAndPoles
 				// Another driver's page starts from their first page
 				key={driver.slug}
