@@ -58,4 +58,26 @@ export const recordsSchema = z.object({
 			})
 		),
 	}),
+	// Each team's Share of wins, season by season: the teams that won the most, then each season's wins of each of them in the same order
+	// Empty in an answer kept from before the API gave them
+	sharesOfWins: z
+		.object({
+			teams: z.array(
+				z.object({
+					name: z.string(),
+					slug: z.string(),
+					color: z.string(),
+					wins: z.number(),
+				})
+			),
+			seasons: z.array(
+				z.object({
+					season: z.number(),
+					grandsPrix: z.number(),
+					wins: z.array(z.number()),
+					others: z.number(),
+				})
+			),
+		})
+		.default({ teams: [], seasons: [] }),
 });
