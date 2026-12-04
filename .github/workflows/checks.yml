@@ -1,0 +1,38 @@
+name: Checks
+
+on:
+    pull_request:
+    workflow_call:
+
+permissions:
+    contents: read
+
+jobs:
+    checks:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  # The token would otherwise sit in .git/config
+                  persist-credentials: false
+
+            - name: Setup Node.js environment
+              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+              with:
+                  node-version-file: .nvmrc
+                  cache: npm
+
+            - name: Install dependencies
+              run: npm ci
+
+            # What runs in the browser must carry no known vulnerability, moderate ones included
+            - name: Audit production dependencies
+              run: npm audit --omit=dev --audit-level=moderate
+
+            - name: Run ESLint
+              run: npm run lint
+
+            # Type-checks, then bundles: the build needs no .env, only the deployment's carries the API's address
+            - name: Build project
+              run: npm run build

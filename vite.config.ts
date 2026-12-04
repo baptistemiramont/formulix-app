@@ -1,4 +1,3 @@
-import { TanStackRouterVite } from "@tanstack/router-vite-plugin";
 import react from "@vitejs/plugin-react-swc";
 import * as path from "path";
 import { defineConfig } from "vite";
@@ -7,7 +6,6 @@ import { VitePWA } from "vite-plugin-pwa";
 export default defineConfig({
 	plugins: [
 		react(),
-		TanStackRouterVite(),
 		VitePWA({
 			// The service worker is written in src/sw.ts: it keeps the API's answers and images for offline
 			strategies: "injectManifest",
@@ -112,6 +110,6 @@ export default defineConfig({
 		port: 1111,
 	},
 	resolve: {
-		alias: [{ find: "@", replacement: path.resolve(__dirname, "src") }],
+		alias: [{ find: "@", replacement: path.resolve(import.meta.dirname, "src") }],
 	},
 });
