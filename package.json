@@ -27,8 +27,6 @@
 		"@iconify/react": "^4.1.1",
 		"@pandacss/dev": "^1.11.3",
 		"@stylistic/eslint-plugin": "^6.0.1",
-		"@tanstack/router-devtools": "^1.167.4",
-		"@tanstack/router-vite-plugin": "^1.167.50",
 		"@types/react": "^18.2.66",
 		"@types/react-dom": "^18.2.22",
 		"@vite-pwa/assets-generator": "^1.0.0",
