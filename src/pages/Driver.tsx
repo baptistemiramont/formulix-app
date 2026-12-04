@@ -1,4 +1,4 @@
-import { type CSSProperties, type FunctionComponent, useEffect } from "react";
+import { type CSSProperties, type FunctionComponent } from "react";
 
 import { useParams } from "@tanstack/react-router";
 
@@ -14,7 +14,8 @@ import { ShareButton } from "@/components/ShareButton";
 import { StandingsChart } from "@/components/StandingsChart";
 import { TeammateDuels } from "@/components/TeammateDuels";
 import { DriverWinsAndPoles } from "@/components/WinsAndPoles";
-import { useData } from "@/hooks/useData";
+import { useDriver } from "@/hooks/useDriver";
+import { useTeams } from "@/hooks/useTeams";
 import { layoutGutters } from "@/styles/layout";
 import { cornerTitle } from "@/styles/title";
 import { ROUTES } from "@/utils/constants";
@@ -35,20 +36,14 @@ const linkStyle = css({
 export const Driver: FunctionComponent = () => {
 	const { driverSlug } = useParams({ from: ROUTES.DRIVER });
 	const {
-		setDriverSlug,
-		isDriverLoading,
-		driver,
-		driverError,
-		teams: allTeams,
-	} = useData();
+		data: driver,
+		isLoading: isDriverLoading,
+		error: driverError,
+	} = useDriver(driverSlug);
+	// The list of teams gives the colour of the Current team: without it, the page goes without
+	const { data: allTeams = [], isLoading: isTeamsLoading } = useTeams();
 
-	useEffect(() => {
-		if (driverSlug) {
-			setDriverSlug(driverSlug);
-		}
-	}, [driverSlug, setDriverSlug]);
-
-	if (isDriverLoading) return <Loader />;
+	if (isDriverLoading || isTeamsLoading) return <Loader />;
 
 	if (driverError) return <Error message="Failed to load driver data" />;
 

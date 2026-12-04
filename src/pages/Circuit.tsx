@@ -1,4 +1,4 @@
-import { type FunctionComponent, useEffect } from "react";
+import { type FunctionComponent } from "react";
 
 import { useParams } from "@tanstack/react-router";
 
@@ -13,7 +13,7 @@ import {
 import { Loader } from "@/components/Loader";
 import { DriverName, TeamName } from "@/components/NameLink";
 import { ShareButton } from "@/components/ShareButton";
-import { useData } from "@/hooks/useData";
+import { useCircuit } from "@/hooks/useCircuit";
 import { layoutGutters } from "@/styles/layout";
 import type { TCircuitDetailed } from "@/types/circuit";
 import { formatLeaders, getLayoutUrl, toFlagUrl } from "@/utils/circuit";
@@ -38,14 +38,11 @@ const TeamNames: FunctionComponent<{ winners: TWinner[] }> = ({ winners }) => {
 
 export const Circuit: FunctionComponent = () => {
 	const { circuitSlug } = useParams({ from: ROUTES.CIRCUIT });
-	const { setCircuitSlug, isCircuitLoading, circuit, circuitError } =
-		useData();
-
-	useEffect(() => {
-		if (circuitSlug) {
-			setCircuitSlug(circuitSlug);
-		}
-	}, [circuitSlug, setCircuitSlug]);
+	const {
+		data: circuit,
+		isLoading: isCircuitLoading,
+		error: circuitError,
+	} = useCircuit(circuitSlug);
 
 	if (isCircuitLoading) return <Loader />;
 

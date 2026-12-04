@@ -2,7 +2,6 @@ import {
 	type ChangeEvent,
 	type FunctionComponent,
 	type ReactNode,
-	useEffect,
 } from "react";
 
 import { css } from "@/../styled-system/css";
@@ -14,7 +13,8 @@ import { ResultsGrid } from "@/components/ResultsGrid";
 import { RoundsChart } from "@/components/RoundsChart";
 import { StandingsList } from "@/components/StandingsList";
 import { StandingsPodium } from "@/components/StandingsPodium";
-import { useData } from "@/hooks/useData";
+import { useConstructorsChampionship } from "@/hooks/useConstructorsChampionship";
+import { useDriversChampionship } from "@/hooks/useDriversChampionship";
 import { useFilter } from "@/hooks/useFilter";
 import { fieldContainer } from "@/styles/form";
 import { layoutGutters } from "@/styles/layout";
@@ -41,15 +41,6 @@ const CHAMPIONSHIPS: { value: TChampionship; label: string }[] = [
 ];
 
 export const Standings: FunctionComponent = () => {
-	const {
-		setChampionshipSeason,
-		isDriversChampionshipLoading,
-		driversChampionship,
-		driversChampionshipError,
-		isConstructorsChampionshipLoading,
-		constructorsChampionship,
-		constructorsChampionshipError,
-	} = useData();
 	const [storedChampionship, setChampionship] = useFilter(
 		FILTER_STORAGE_KEYS.STANDINGS_CHAMPIONSHIP
 	);
@@ -59,16 +50,32 @@ export const Standings: FunctionComponent = () => {
 	const championship: TChampionship =
 		storedChampionship === "constructors" ? "constructors" : "drivers";
 	const season = toChampionshipSeason(storedSeason);
-
-	useEffect(() => {
-		setChampionshipSeason(season);
-	}, [season, setChampionshipSeason]);
+	const {
+		data: driversChampionship,
+		isLoading: isDriversChampionshipLoading,
+		error: driversChampionshipError,
+	} = useDriversChampionship(season);
+	const {
+		data: constructorsChampionship,
+		isLoading: isConstructorsChampionshipLoading,
+		error: constructorsChampionshipError,
+	} = useConstructorsChampionship(season);
+	// Every answer lists the same seasons: the current one's keeps the selector while another season loads, or fails to
+	const {
+		data: currentDriversChampionship,
+		isLoading: isCurrentDriversChampionshipLoading,
+	} = useDriversChampionship(null);
 
 	// The drivers' championship goes further back, to 1950: its seasons serve both
-	const seasons = (driversChampionship ?? constructorsChampionship)?.seasons;
+	const seasons = (
+		currentDriversChampionship ??
+		driversChampionship ??
+		constructorsChampionship
+	)?.seasons;
 
 	if (!seasons) {
-		return isDriversChampionshipLoading ||
+		return isCurrentDriversChampionshipLoading ||
+			isDriversChampionshipLoading ||
 			isConstructorsChampionshipLoading ? (
 			<Loader />
 		) : (
@@ -185,12 +192,7 @@ export const Standings: FunctionComponent = () => {
 		);
 	} else if (error) {
 		standings = <Error message="Failed to load the standings" />;
-	} else if (
-		isLoading ||
-		!shownChampionship ||
-		// Still the season shown before, until the one asked for arrives
-		shownChampionship.season !== shownSeason
-	) {
+	} else if (isLoading || !shownChampionship) {
 		standings = <Loader />;
 	} else {
 		const [podiumRows, listRows] = splitPodium(shownChampionship.rows);

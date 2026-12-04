@@ -150,27 +150,25 @@ export const Home: FunctionComponent = () => {
 	const driversChampionship = useDriversChampionship(null);
 	const constructorsChampionship = useConstructorsChampionship(null);
 
-	const refs = {
-		heroAppName: useRef<HTMLSpanElement>(null),
-		heroTitle: useRef<HTMLSpanElement>(null),
-		heroSubtitle: useRef<HTMLParagraphElement>(null),
-		heroCard: useRef<HTMLDivElement>(null),
-	};
+	const heroAppName = useRef<HTMLSpanElement>(null);
+	const heroTitle = useRef<HTMLSpanElement>(null);
+	const heroSubtitle = useRef<HTMLParagraphElement>(null);
+	const heroCard = useRef<HTMLDivElement>(null);
 
 	useGSAP(() => {
 		const animations = [
-			gsap.from(refs.heroAppName.current, {
+			gsap.from(heroAppName.current, {
 				...fromSettings.top,
 			}),
-			gsap.from(refs.heroTitle.current, {
+			gsap.from(heroTitle.current, {
 				...fromSettings.left,
 				delay: 0.25,
 			}),
-			gsap.from(refs.heroSubtitle.current, {
+			gsap.from(heroSubtitle.current, {
 				...fromSettings.left,
 				delay: 0.5,
 			}),
-			gsap.from(refs.heroCard.current, {
+			gsap.from(heroCard.current, {
 				...fromSettings.bottom,
 				delay: 0.25,
 			}),
@@ -292,13 +290,13 @@ export const Home: FunctionComponent = () => {
 				<div className={css(heroSectionStyle.textContainer)}>
 					{!isDesktop && <Logo />}
 					<h1 className={css(heroSectionStyle.title)}>
-						<span ref={refs.heroAppName} className={css(appNameStyle)}>
+						<span ref={heroAppName} className={css(appNameStyle)}>
 							Formulix
 						</span>
-						<span ref={refs.heroTitle}>Your ultimate F1 companion</span>
+						<span ref={heroTitle}>Your ultimate F1 companion</span>
 					</h1>
 					<p
-						ref={refs.heroSubtitle}
+						ref={heroSubtitle}
 						className={css(heroSectionStyle.subtitle)}
 					>
 						Every driver, team and circuit of Formula 1 since 1950,
@@ -306,7 +304,7 @@ export const Home: FunctionComponent = () => {
 						championship and count down to the next Grand Prix.
 					</p>
 				</div>
-				<div ref={refs.heroCard}>{nextGrandPrixCard}</div>
+				<div ref={heroCard}>{nextGrandPrixCard}</div>
 			</section>
 			{championshipSection}
 			<section

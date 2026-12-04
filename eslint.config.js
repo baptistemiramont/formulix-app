@@ -12,18 +12,17 @@ export default defineConfig([
 	globalIgnores(["dist", "dev-dist", "styled-system"]),
 	js.configs.recommended,
 	tseslint.configs.recommended,
+	reactHooks.configs.flat.recommended,
 	{
 		plugins: {
 			"@stylistic": stylistic,
-			"react-hooks": reactHooks,
 			"react-refresh": reactRefresh,
 			"simple-import-sort": simpleImportSort,
 		},
 		rules: {
 			"react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
-			// Not yet the plugin's preset: its React Compiler rules wait for the pages to stop copying their queries into state
+			// An error rather than the preset's warning: a missing dependency leaves an effect on stale values
 			"react-hooks/exhaustive-deps": "error",
-			"react-hooks/rules-of-hooks": "error",
 			"@typescript-eslint/no-unused-vars": [
 				"error",
 				{
