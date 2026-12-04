@@ -17,7 +17,6 @@
 		"noFallthroughCasesInSwitch": false,
 		"verbatimModuleSyntax": true,
 		"baseUrl": "./",
-		"composite": true,
 		"allowSyntheticDefaultImports": true,
 		"strict": true,
 		"paths": {
