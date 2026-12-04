@@ -3,8 +3,9 @@ import { type CSSProperties, type FunctionComponent } from "react";
 import { useParams } from "@tanstack/react-router";
 
 import { css } from "@/../styled-system/css";
-import { Card } from "@/components/cards/Card";
+import { CardGrid } from "@/components/cards/CardGrid";
 import { StatCard } from "@/components/cards/StatCard";
+import { TeamCard } from "@/components/cards/TeamCard";
 import { Firsts, RecentForm } from "@/components/Career";
 import { CompareLink } from "@/components/CompareLink";
 import { Error } from "@/components/Error";
@@ -95,27 +96,22 @@ export const Driver: FunctionComponent = () => {
 		return standing && nameDriverSeason(standing);
 	};
 
-	const sortedTeams = teams.sort((a, b) => {
+	// The Current team first, sorted as a copy: the answer stays as the cache keeps it
+	const sortedTeams = [...teams].sort((a, b) => {
 		if (a.isCurrentTeam && !b.isCurrentTeam) return -1;
 		if (!a.isCurrentTeam && b.isCurrentTeam) return 1;
 		return 0;
 	});
 
-	const teamsList = sortedTeams.map(
-		({ id, name, originalTeamSlug, logo, isCurrentTeam }) => (
-			<Card
-				key={id}
-				title={name}
-				image={logo}
-				imageAlt={`${name}'s logo`}
-				imageType="logo"
-				linkPath={`/teams/${originalTeamSlug}`}
-				linkParams={{ teamSlug: originalTeamSlug }}
-				subtitle={isCurrentTeam ? "Current" : undefined}
-				accentColor={isCurrentTeam ? currentTeamColor : undefined}
-			/>
-		)
-	);
+	const teamsList = sortedTeams.map((team) => (
+		<TeamCard
+			key={team.id}
+			team={team}
+			slug={team.originalTeamSlug}
+			subtitle={team.isCurrentTeam ? "Current" : undefined}
+			accentColor={team.isCurrentTeam ? currentTeamColor : undefined}
+		/>
+	));
 
 	const driverPageStyle = {
 		container: {
@@ -198,17 +194,6 @@ export const Driver: FunctionComponent = () => {
 		driverTeamsContainer: {
 			display: "grid",
 			gap: 8,
-		},
-		driverTeamsList: {
-			display: "grid",
-			gap: 6,
-			gridTemplateColumns: "repeat(2, 1fr)",
-			lg: {
-				gridTemplateColumns: "repeat(3, 1fr)",
-			},
-			"2xl": {
-				gridTemplateColumns: "repeat(4, 1fr)",
-			},
 		},
 	};
 
@@ -390,9 +375,7 @@ export const Driver: FunctionComponent = () => {
 				<h2 className={css(cornerTitle)}>
 					{firstName} {lastName}'s team(s)
 				</h2>
-				<ul className={css(driverPageStyle.driverTeamsList)}>
-					{teamsList}
-				</ul>
+				<CardGrid>{teamsList}</CardGrid>
 			</div>
 		</section>
 	);

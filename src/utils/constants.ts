@@ -20,17 +20,8 @@ export const ROUTES = {
 
 export const THEME_STORAGE_KEY = "formulix-theme";
 
+// The lists keep their search, filters and page under keys of their own, which useList makes
 export const FILTER_STORAGE_KEYS = {
-	DRIVERS_SEARCH: "formulix-drivers-search",
-	DRIVERS_TEAM: "formulix-drivers-team",
-	DRIVERS_NATIONALITY: "formulix-drivers-nationality",
-	DRIVERS_CHAMPION: "formulix-drivers-champion",
-	TEAMS_SEARCH: "formulix-teams-search",
-	TEAMS_STATUS: "formulix-teams-status",
-	TEAMS_TITLED: "formulix-teams-titled",
-	CIRCUITS_SEARCH: "formulix-circuits-search",
-	CIRCUITS_STATUS: "formulix-circuits-status",
-	CIRCUITS_COUNTRY: "formulix-circuits-country",
 	CIRCUITS_VIEW: "formulix-circuits-view",
 	STANDINGS_CHAMPIONSHIP: "formulix-standings-championship",
 	STANDINGS_SEASON: "formulix-standings-season",
@@ -44,12 +35,6 @@ export const WINS_AND_POLES_PAGE_SIZE = 20;
 
 // A driver's Teammate duels, a page at a time: a long career meets dozens of teammates
 export const TEAMMATE_DUELS_PAGE_SIZE = 10;
-
-export const PAGE_STORAGE_KEYS = {
-	DRIVERS: "formulix-drivers-page",
-	TEAMS: "formulix-teams-page",
-	CIRCUITS: "formulix-circuits-page",
-} as const;
 
 // A pause in typing long enough to mean the search is written
 export const SEARCH_DEBOUNCE_MS = 300;
