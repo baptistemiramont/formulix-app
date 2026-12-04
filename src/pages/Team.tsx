@@ -9,8 +9,9 @@ import {
 import { useParams } from "@tanstack/react-router";
 
 import { css } from "@/../styled-system/css";
-import { Card } from "@/components/cards/Card";
+import { DriverCard } from "@/components/cards/DriverCard";
 import { StatCard } from "@/components/cards/StatCard";
+import { TeamCard } from "@/components/cards/TeamCard";
 import { Error } from "@/components/Error";
 import { Loader } from "@/components/Loader";
 import { Pagination } from "@/components/Pagination";
@@ -23,7 +24,6 @@ import { layoutGutters } from "@/styles/layout";
 import { cornerTitle } from "@/styles/title";
 import type { TTeamDetailed } from "@/types/team";
 import { TEAM_DRIVERS_PAGE_SIZE } from "@/utils/constants";
-import { toPortraitType } from "@/utils/driver";
 import { toTeamColor } from "@/utils/team";
 
 type TTeamDriver = TTeamDetailed["drivers"][number];
@@ -149,50 +149,32 @@ export const Team: FunctionComponent = () => {
 
 	const formerTeamIdentities =
 		identities.length > 1 &&
-		identities.map(({ id, name, logo, yearOfStart, yearOfEnd }) => {
+		identities.map((identity) => {
+			const { id, yearOfStart, yearOfEnd } = identity;
 			const subtitle = yearOfEnd
 				? `${yearOfStart} - ${yearOfEnd}`
 				: `${yearOfStart} - Present`;
 
 			return (
-				<Card
+				<TeamCard
 					key={id}
-					title={name}
-					image={logo}
-					imageAlt={`${name}'s logo`}
-					imageType="logo"
+					team={identity}
 					subtitle={subtitle}
 					accentColor={yearOfEnd ? undefined : teamColor}
 				/>
 			);
 		});
 
-	const toDriverCard = (
-		driver: TTeamDriver,
-		subtitle?: string,
-		accentColor?: string
-	): ReactNode => {
-		const { id, firstName, lastName, slug, avatar, avatarCredit } = driver;
-
-		return (
-			<Card
-				key={id}
-				title={`${firstName} ${lastName}`}
-				image={avatar}
-				imageAlt={`${firstName} ${lastName}'s avatar`}
-				imageType={toPortraitType(avatarCredit)}
-				linkPath="/drivers/$driverSlug"
-				linkParams={{ driverSlug: slug }}
-				subtitle={subtitle}
-				accentColor={accentColor}
-			/>
-		);
-	};
-
 	// Drivers come the latest to race for the team first, each section keeping that order
 	const currentDrivers = drivers
 		.filter(({ isCurrentDriver }) => isCurrentDriver)
-		.map((driver) => toDriverCard(driver, undefined, teamColor));
+		.map((driver) => (
+			<DriverCard
+				key={driver.id}
+				driver={driver}
+				accentColor={teamColor}
+			/>
+		));
 
 	// A former driver with a Current team still races in Formula 1, shown in its colours
 	const racingDrivers = drivers.flatMap((driver) => {
@@ -200,11 +182,12 @@ export const Team: FunctionComponent = () => {
 
 		return !isCurrentDriver && currentTeam
 			? [
-					toDriverCard(
-						driver,
-						currentTeam.name,
-						toTeamColor(currentTeam.color)
-					),
+					<DriverCard
+						key={driver.id}
+						driver={driver}
+						subtitle={currentTeam.name}
+						accentColor={toTeamColor(currentTeam.color)}
+					/>,
 				]
 			: [];
 	});
@@ -214,7 +197,13 @@ export const Team: FunctionComponent = () => {
 			({ isCurrentDriver, currentTeam }) =>
 				!isCurrentDriver && !currentTeam
 		)
-		.map((driver) => toDriverCard(driver, formatTeamSeasons(driver)));
+		.map((driver) => (
+			<DriverCard
+				key={driver.id}
+				driver={driver}
+				subtitle={formatTeamSeasons(driver)}
+			/>
+		));
 
 	const teamPageStyle = {
 		container: {

@@ -1,7 +1,7 @@
 import { type FunctionComponent, type ReactNode } from "react";
 
 import { css } from "@/../styled-system/css";
-import { Card } from "@/components/cards/Card";
+import { DriverCard } from "@/components/cards/DriverCard";
 import { CompareLink } from "@/components/CompareLink";
 import { Error } from "@/components/Error";
 import { FilterPanel } from "@/components/form/FilterPanel";
@@ -18,7 +18,6 @@ import { layoutGutters } from "@/styles/layout";
 import { cornerTitle } from "@/styles/title";
 import { driverSchema } from "@/types/schemas/driver";
 import { FILTER_STORAGE_KEYS, PAGE_STORAGE_KEYS } from "@/utils/constants";
-import { toPortraitType } from "@/utils/driver";
 import { toSelectOptions } from "@/utils/list";
 import { OFFLINE_MESSAGES } from "@/utils/offline";
 import { getTeamColor } from "@/utils/team";
@@ -108,31 +107,19 @@ export const Drivers: FunctionComponent = () => {
 				aria-busy={isPlaceholderData}
 				className={css(driversPageStyle.teamListStyle)}
 			>
-				{data.data.map(
-					({
-						id,
-						firstName,
-						lastName,
-						slug,
-						avatar,
-						avatarCredit,
-						currentTeam,
-					}) => (
-						<Card
-							key={id}
-							title={`${firstName} ${lastName}`}
-							image={avatar}
-							imageAlt={`${firstName} ${lastName}'s avatar`}
-							imageType={toPortraitType(avatarCredit)}
-							linkPath="/drivers/$driverSlug"
-							linkParams={{ driverSlug: slug }}
-							subtitle={
-								currentTeam ? currentTeam.name : "No team/Inactive"
-							}
-							accentColor={getTeamColor(teams, currentTeam?.slug)}
-						/>
-					)
-				)}
+				{data.data.map((driver) => (
+					<DriverCard
+						key={driver.id}
+						driver={driver}
+						subtitle={
+							driver.currentTeam?.name ?? "No team/Inactive"
+						}
+						accentColor={getTeamColor(
+							teams,
+							driver.currentTeam?.slug
+						)}
+					/>
+				))}
 			</ul>
 		);
 	}

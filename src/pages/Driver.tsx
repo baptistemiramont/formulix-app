@@ -3,8 +3,8 @@ import { type CSSProperties, type FunctionComponent } from "react";
 import { useParams } from "@tanstack/react-router";
 
 import { css } from "@/../styled-system/css";
-import { Card } from "@/components/cards/Card";
 import { StatCard } from "@/components/cards/StatCard";
+import { TeamCard } from "@/components/cards/TeamCard";
 import { Firsts, RecentForm } from "@/components/Career";
 import { CompareLink } from "@/components/CompareLink";
 import { Error } from "@/components/Error";
@@ -102,21 +102,15 @@ export const Driver: FunctionComponent = () => {
 		return 0;
 	});
 
-	const teamsList = sortedTeams.map(
-		({ id, name, originalTeamSlug, logo, isCurrentTeam }) => (
-			<Card
-				key={id}
-				title={name}
-				image={logo}
-				imageAlt={`${name}'s logo`}
-				imageType="logo"
-				linkPath={`/teams/${originalTeamSlug}`}
-				linkParams={{ teamSlug: originalTeamSlug }}
-				subtitle={isCurrentTeam ? "Current" : undefined}
-				accentColor={isCurrentTeam ? currentTeamColor : undefined}
-			/>
-		)
-	);
+	const teamsList = sortedTeams.map((team) => (
+		<TeamCard
+			key={team.id}
+			team={team}
+			slug={team.originalTeamSlug}
+			subtitle={team.isCurrentTeam ? "Current" : undefined}
+			accentColor={team.isCurrentTeam ? currentTeamColor : undefined}
+		/>
+	));
 
 	const driverPageStyle = {
 		container: {

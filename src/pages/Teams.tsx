@@ -1,7 +1,7 @@
 import { type FunctionComponent, type ReactNode } from "react";
 
 import { css } from "@/../styled-system/css";
-import { Card } from "@/components/cards/Card";
+import { TeamCard } from "@/components/cards/TeamCard";
 import { Error } from "@/components/Error";
 import { FilterPanel } from "@/components/form/FilterPanel";
 import { SegmentedControl } from "@/components/form/SegmentedControl";
@@ -104,17 +104,13 @@ export const Teams: FunctionComponent = () => {
 				aria-busy={isPlaceholderData}
 				className={css(teamsPageStyle.teamListStyle)}
 			>
-				{data.data.map(({ id, isActive, name, slug, logo, color }) => (
-					<Card
-						key={id}
-						title={name}
-						image={logo}
-						imageAlt={`${name}'s logo`}
-						imageType="logo"
-						linkPath={`/teams/${slug}`}
-						linkParams={{ teamSlug: slug }}
-						subtitle={isActive ? "Active" : "Inactive"}
-						accentColor={toTeamColor(color)}
+				{data.data.map((team) => (
+					<TeamCard
+						key={team.id}
+						team={team}
+						slug={team.slug}
+						subtitle={team.isActive ? "Active" : "Inactive"}
+						accentColor={toTeamColor(team.color)}
 					/>
 				))}
 			</ul>
