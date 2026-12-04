@@ -256,7 +256,7 @@ export const Compare: FunctionComponent = () => {
 	const first = useDriver(a ?? "");
 	const second = useDriver(b ?? "");
 	const choose = (search: TCompareSearch): void => {
-		navigate({ search: (previous) => ({ ...previous, ...search }), replace: true });
+		navigate({ search: (previous: TCompareSearch) => ({ ...previous, ...search }), replace: true });
 	};
 	const name = (driver?: TDriverDetailed): string | null => (driver ? `${driver.firstName} ${driver.lastName}` : null);
 	const isLoading = (Boolean(a) && first.isLoading) || (Boolean(b) && second.isLoading);

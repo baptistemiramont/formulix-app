@@ -14,14 +14,12 @@
 		"jsx": "react-jsx",
 		"noUnusedLocals": false,
 		"noUnusedParameters": false,
-		"noImplicitAny": false,
 		"noFallthroughCasesInSwitch": false,
-		"strictNullChecks": true,
 		"verbatimModuleSyntax": true,
 		"baseUrl": "./",
 		"composite": true,
 		"allowSyntheticDefaultImports": true,
-		"strict": false,
+		"strict": true,
 		"paths": {
 			"@/*": ["src/*"]
 		}

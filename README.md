@@ -55,7 +55,7 @@
 | Styling | [Panda CSS](https://panda-css.com), [Saira](https://fonts.google.com/specimen/Saira) |
 | Animation | [GSAP](https://gsap.com) |
 | Build and PWA | [Vite](https://vite.dev), [Vite PWA](https://vite-pwa-org.netlify.app) |
-| Quality | [ESLint](https://eslint.org) |
+| Quality | [ESLint](https://eslint.org), TypeScript in strict mode |
 | Delivery | GitHub Actions, nginx |
 
 ## Getting started
