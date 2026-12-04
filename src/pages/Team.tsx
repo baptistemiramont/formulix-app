@@ -140,31 +140,32 @@ export const Team: FunctionComponent = () => {
 		new Date().getFullYear();
 	const hasHistory = standings.length > 0 || teamDetails.length > 1;
 
-	const formerTeamIdentities =
-		teamDetails.length > 1 &&
-		teamDetails
-			.sort((a, b) => {
-				if (a.yearOfStart > b.yearOfStart) return -1;
-				if (a.yearOfStart < b.yearOfStart) return 1;
-				return 0;
-			})
-			.map(({ id, name, logo, yearOfStart, yearOfEnd }) => {
-				const subtitle = yearOfEnd
-					? `${yearOfStart} - ${yearOfEnd}`
-					: `${yearOfStart} - Present`;
+	// The team's names over time, the latest first, sorted as a copy: the answer stays as the cache keeps it
+	const identities = [...teamDetails].sort((a, b) => {
+		if (a.yearOfStart > b.yearOfStart) return -1;
+		if (a.yearOfStart < b.yearOfStart) return 1;
+		return 0;
+	});
 
-				return (
-					<Card
-						key={id}
-						title={name}
-						image={logo}
-						imageAlt={`${name}'s logo`}
-						imageType="logo"
-						subtitle={subtitle}
-						accentColor={yearOfEnd ? undefined : teamColor}
-					/>
-				);
-			});
+	const formerTeamIdentities =
+		identities.length > 1 &&
+		identities.map(({ id, name, logo, yearOfStart, yearOfEnd }) => {
+			const subtitle = yearOfEnd
+				? `${yearOfStart} - ${yearOfEnd}`
+				: `${yearOfStart} - Present`;
+
+			return (
+				<Card
+					key={id}
+					title={name}
+					image={logo}
+					imageAlt={`${name}'s logo`}
+					imageType="logo"
+					subtitle={subtitle}
+					accentColor={yearOfEnd ? undefined : teamColor}
+				/>
+			);
+		});
 
 	const toDriverCard = (
 		driver: TTeamDriver,
@@ -351,7 +352,7 @@ export const Team: FunctionComponent = () => {
 							<StandingsChart
 								championship="constructors"
 								name={name}
-								bands={teamDetails}
+								bands={identities}
 								standings={standings}
 								firstSeason={yearOfStart}
 								lastSeason={lastSeason}

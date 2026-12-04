@@ -95,7 +95,8 @@ export const Driver: FunctionComponent = () => {
 		return standing && nameDriverSeason(standing);
 	};
 
-	const sortedTeams = teams.sort((a, b) => {
+	// The Current team first, sorted as a copy: the answer stays as the cache keeps it
+	const sortedTeams = [...teams].sort((a, b) => {
 		if (a.isCurrentTeam && !b.isCurrentTeam) return -1;
 		if (!a.isCurrentTeam && b.isCurrentTeam) return 1;
 		return 0;
