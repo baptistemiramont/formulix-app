@@ -6,6 +6,7 @@ import {
 } from "react";
 
 import { css } from "@/../styled-system/css";
+import { CardGrid } from "@/components/cards/CardGrid";
 import { CircuitCard } from "@/components/cards/CircuitCard";
 import { Error } from "@/components/Error";
 import { FilterPanel } from "@/components/form/FilterPanel";
@@ -93,22 +94,6 @@ export const Circuits: FunctionComponent = () => {
 			alignItems: "end",
 			gap: 4,
 		},
-		circuitListStyle: {
-			display: "grid",
-			gap: 6,
-			gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-			transition: "var(--default-animation)",
-			// The previous page, while the next one is on its way
-			"&[aria-busy=true]": {
-				opacity: 0.5,
-			},
-			lg: {
-				gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-			},
-			"2xl": {
-				gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
-			},
-		},
 	};
 
 	// Until the list's page or the map's circuits arrive, whichever shows
@@ -147,14 +132,11 @@ export const Circuits: FunctionComponent = () => {
 		}
 
 		return (
-			<ul
-				aria-busy={isPlaceholderData}
-				className={css(circuitsPageStyle.circuitListStyle)}
-			>
+			<CardGrid isBusy={isPlaceholderData}>
 				{data.data.map((circuit) => (
 					<CircuitCard key={circuit.id} circuit={circuit} />
 				))}
-			</ul>
+			</CardGrid>
 		);
 	}
 

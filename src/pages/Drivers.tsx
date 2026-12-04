@@ -1,6 +1,7 @@
 import { type FunctionComponent, type ReactNode } from "react";
 
 import { css } from "@/../styled-system/css";
+import { CardGrid } from "@/components/cards/CardGrid";
 import { DriverCard } from "@/components/cards/DriverCard";
 import { CompareLink } from "@/components/CompareLink";
 import { Error } from "@/components/Error";
@@ -64,22 +65,6 @@ export const Drivers: FunctionComponent = () => {
 			gridTemplateColumns: "minmax(0, 1fr)",
 			gap: 6,
 		},
-		teamListStyle: {
-			display: "grid",
-			gap: 6,
-			gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-			transition: "var(--default-animation)",
-			// The previous page, while the next one is on its way
-			"&[aria-busy=true]": {
-				opacity: 0.5,
-			},
-			lg: {
-				gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-			},
-			"2xl": {
-				gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
-			},
-		},
 	};
 
 	function renderDrivers(): ReactNode {
@@ -103,10 +88,7 @@ export const Drivers: FunctionComponent = () => {
 		}
 
 		return (
-			<ul
-				aria-busy={isPlaceholderData}
-				className={css(driversPageStyle.teamListStyle)}
-			>
+			<CardGrid isBusy={isPlaceholderData}>
 				{data.data.map((driver) => (
 					<DriverCard
 						key={driver.id}
@@ -120,7 +102,7 @@ export const Drivers: FunctionComponent = () => {
 						)}
 					/>
 				))}
-			</ul>
+			</CardGrid>
 		);
 	}
 

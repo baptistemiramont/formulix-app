@@ -1,6 +1,7 @@
 import { type FunctionComponent, type ReactNode } from "react";
 
 import { css } from "@/../styled-system/css";
+import { CardGrid } from "@/components/cards/CardGrid";
 import { TeamCard } from "@/components/cards/TeamCard";
 import { Error } from "@/components/Error";
 import { FilterPanel } from "@/components/form/FilterPanel";
@@ -61,22 +62,6 @@ export const Teams: FunctionComponent = () => {
 			gridTemplateColumns: "minmax(0, 1fr)",
 			gap: 6,
 		},
-		teamListStyle: {
-			display: "grid",
-			gap: 6,
-			gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-			transition: "var(--default-animation)",
-			// The previous page, while the next one is on its way
-			"&[aria-busy=true]": {
-				opacity: 0.5,
-			},
-			lg: {
-				gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-			},
-			"2xl": {
-				gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
-			},
-		},
 	};
 
 	function renderTeams(): ReactNode {
@@ -100,10 +85,7 @@ export const Teams: FunctionComponent = () => {
 		}
 
 		return (
-			<ul
-				aria-busy={isPlaceholderData}
-				className={css(teamsPageStyle.teamListStyle)}
-			>
+			<CardGrid isBusy={isPlaceholderData}>
 				{data.data.map((team) => (
 					<TeamCard
 						key={team.id}
@@ -113,7 +95,7 @@ export const Teams: FunctionComponent = () => {
 						accentColor={toTeamColor(team.color)}
 					/>
 				))}
-			</ul>
+			</CardGrid>
 		);
 	}
 

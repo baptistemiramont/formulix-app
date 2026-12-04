@@ -9,6 +9,7 @@ import {
 import { useParams } from "@tanstack/react-router";
 
 import { css } from "@/../styled-system/css";
+import { CardGrid } from "@/components/cards/CardGrid";
 import { DriverCard } from "@/components/cards/DriverCard";
 import { StatCard } from "@/components/cards/StatCard";
 import { TeamCard } from "@/components/cards/TeamCard";
@@ -36,18 +37,6 @@ const sectionStyle = {
 	},
 };
 
-const cardListStyle = {
-	display: "grid",
-	gap: 6,
-	gridTemplateColumns: "repeat(2, 1fr)",
-	lg: {
-		gridTemplateColumns: "repeat(3, 1fr)",
-	},
-	"2xl": {
-		gridTemplateColumns: "repeat(4, 1fr)",
-	},
-};
-
 // A long section comes a page at a time, and a new page shows from the section's title
 const DriversSection: FunctionComponent<{
 	title: string;
@@ -70,12 +59,12 @@ const DriversSection: FunctionComponent<{
 			})}
 		>
 			<h2 className={css(cornerTitle)}>{title}</h2>
-			<ul className={css(cardListStyle)}>
+			<CardGrid>
 				{cards.slice(
 					(page - 1) * TEAM_DRIVERS_PAGE_SIZE,
 					page * TEAM_DRIVERS_PAGE_SIZE
 				)}
-			</ul>
+			</CardGrid>
 			<Pagination
 				page={page}
 				pageCount={pageCount}
@@ -268,7 +257,6 @@ export const Team: FunctionComponent = () => {
 			color: "textMuted",
 			textStyle: "label",
 		},
-		teamList: cardListStyle,
 	};
 
 	return (
@@ -356,9 +344,7 @@ export const Team: FunctionComponent = () => {
 						</>
 					)}
 					{teamDetails.length > 1 && (
-						<ul className={css(teamPageStyle.teamList)}>
-							{formerTeamIdentities}
-						</ul>
+						<CardGrid>{formerTeamIdentities}</CardGrid>
 					)}
 				</div>
 			)}

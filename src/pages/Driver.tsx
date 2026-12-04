@@ -3,6 +3,7 @@ import { type CSSProperties, type FunctionComponent } from "react";
 import { useParams } from "@tanstack/react-router";
 
 import { css } from "@/../styled-system/css";
+import { CardGrid } from "@/components/cards/CardGrid";
 import { StatCard } from "@/components/cards/StatCard";
 import { TeamCard } from "@/components/cards/TeamCard";
 import { Firsts, RecentForm } from "@/components/Career";
@@ -194,17 +195,6 @@ export const Driver: FunctionComponent = () => {
 			display: "grid",
 			gap: 8,
 		},
-		driverTeamsList: {
-			display: "grid",
-			gap: 6,
-			gridTemplateColumns: "repeat(2, 1fr)",
-			lg: {
-				gridTemplateColumns: "repeat(3, 1fr)",
-			},
-			"2xl": {
-				gridTemplateColumns: "repeat(4, 1fr)",
-			},
-		},
 	};
 
 	return (
@@ -385,9 +375,7 @@ export const Driver: FunctionComponent = () => {
 				<h2 className={css(cornerTitle)}>
 					{firstName} {lastName}'s team(s)
 				</h2>
-				<ul className={css(driverPageStyle.driverTeamsList)}>
-					{teamsList}
-				</ul>
+				<CardGrid>{teamsList}</CardGrid>
 			</div>
 		</section>
 	);
