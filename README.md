@@ -124,9 +124,9 @@ scripts/          Circuit layout and world map generation
 
 ## Deployment
 
-Every push to `main` runs ESLint and an audit that turns down any known vulnerability of the production dependencies, moderate ones included, builds the app and publishes `dist/` to the server over rsync, then installs the nginx virtual host, [`site.nginx`](site.nginx), and reloads nginx.
+Every pull request and every push to `main` run the checks: an audit that turns down any known vulnerability of the production dependencies, moderate ones included, ESLint, and the build, type-checked in strict mode. Once they pass, a push to `main` builds the app with its production settings and publishes `dist/` to the server over rsync, then installs the nginx virtual host, [`site.nginx`](site.nginx), and reloads nginx.
 
-- The workflow gets a read-only token and uses actions pinned to a commit, which Dependabot keeps up to date. It checks the server's host key against the `SERVER_HOST_KEY` repository secret, the line `cat /etc/ssh/ssh_host_ed25519_key.pub` prints on the server; without it, it trusts the key the server presents and warns about it.
+- The workflows get a read-only token and use actions pinned to a commit, which Dependabot keeps up to date. The deployment checks the server's host key against the `SERVER_HOST_KEY` repository secret, the line `cat /etc/ssh/ssh_host_ed25519_key.pub` prints on the server; without it, it trusts the key the server presents and warns about it.
 - The virtual host goes to the path the `NGINX_SITE_PATH` repository variable gives, the file nginx reads on the server; without it, the step is skipped with a warning. Should `nginx -t` turn the new one down, the previous one comes back and the deployment fails. The `ubuntu` user needs `sudo` without a password for `cp`, `rm`, `test`, `nginx -t` and `systemctl reload nginx`.
 - nginx sends the security headers on every answer, among them a content security policy that only lets the page load from the app itself, the API and Iconify, for the flags and icons. No script runs inline: the theme is set by `public/theme.js`, and Zod validates without probing for `eval` (`src/utils/zod.ts`).
 - Vite's hashed files in `/assets/` are kept for a year as immutable, every other file is checked again on each load.
