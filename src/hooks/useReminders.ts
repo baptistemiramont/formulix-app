@@ -17,16 +17,16 @@ export type TReminders = {
 };
 
 export const useReminders = (): TReminders => {
-	const [state, setState] = useState<TReminderState>("unavailable");
+	// Without push, known from the start; with it, only once the service worker and the API answer
+	const [state, setState] = useState<TReminderState>(() =>
+		!canPush() && needsInstall() ? "install" : "unavailable"
+	);
 	const [isPending, setIsPending] = useState(false);
 	const registration = useRef<ServiceWorkerRegistration | null>(null);
 	const publicKey = useRef<string | null>(null);
 
 	useEffect(() => {
-		if (!canPush()) {
-			setState(needsInstall() ? "install" : "unavailable");
-			return;
-		}
+		if (!canPush()) return;
 
 		let isMounted = true;
 
