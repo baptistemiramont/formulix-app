@@ -9,11 +9,11 @@ import { Select } from "@/components/form/Select";
 import { ToggleButton } from "@/components/form/ToggleButton";
 import { Loader } from "@/components/Loader";
 import { Pagination } from "@/components/Pagination";
-import { useData } from "@/hooks/useData";
 import { useFilter } from "@/hooks/useFilter";
 import { useListPage } from "@/hooks/useListPage";
 import { usePage } from "@/hooks/usePage";
 import { useSearchQuery } from "@/hooks/useSearchQuery";
+import { useTeams } from "@/hooks/useTeams";
 import { layoutGutters } from "@/styles/layout";
 import { cornerTitle } from "@/styles/title";
 import { driverSchema } from "@/types/schemas/driver";
@@ -24,7 +24,7 @@ import { OFFLINE_MESSAGES } from "@/utils/offline";
 import { getTeamColor } from "@/utils/team";
 
 export const Drivers: FunctionComponent = () => {
-	const { teams } = useData();
+	const { data: teams = [] } = useTeams();
 	const [search, setSearch] = useFilter(FILTER_STORAGE_KEYS.DRIVERS_SEARCH);
 	const [team, setTeam] = useFilter(FILTER_STORAGE_KEYS.DRIVERS_TEAM);
 	const [nationality, setNationality] = useFilter(

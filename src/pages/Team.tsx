@@ -2,7 +2,6 @@ import {
 	type CSSProperties,
 	type FunctionComponent,
 	type ReactNode,
-	useEffect,
 	useRef,
 	useState,
 } from "react";
@@ -19,7 +18,7 @@ import { TeamSeasonRounds } from "@/components/SeasonRounds";
 import { ShareButton } from "@/components/ShareButton";
 import { StandingsChart } from "@/components/StandingsChart";
 import { TeamWinsAndPoles } from "@/components/WinsAndPoles";
-import { useData } from "@/hooks/useData";
+import { useTeam } from "@/hooks/useTeam";
 import { layoutGutters } from "@/styles/layout";
 import { cornerTitle } from "@/styles/title";
 import type { TTeamDetailed } from "@/types/team";
@@ -101,13 +100,11 @@ function formatTeamSeasons({
 
 export const Team: FunctionComponent = () => {
 	const { teamSlug } = useParams({ from: "/teams/$teamSlug" });
-	const { setTeamSlug, isTeamLoading, team, teamError } = useData();
-
-	useEffect(() => {
-		if (teamSlug) {
-			setTeamSlug(teamSlug);
-		}
-	}, [teamSlug, setTeamSlug]);
+	const {
+		data: team,
+		isLoading: isTeamLoading,
+		error: teamError,
+	} = useTeam(teamSlug);
 
 	if (isTeamLoading) return <Loader />;
 
