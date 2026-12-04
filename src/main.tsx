@@ -6,6 +6,7 @@ import React from "react";
 
 import {
 	onlineManager,
+	QueryCache,
 	QueryClient,
 	QueryClientProvider,
 } from "@tanstack/react-query";
@@ -23,6 +24,10 @@ const rootElement = document.getElementById("app");
 onlineManager.setOnline(navigator.onLine);
 
 const queryClient = new QueryClient({
+	// Once its retries are spent, a failed request says why in the console, a Zod error naming the field that does not match
+	queryCache: new QueryCache({
+		onError: (error) => console.error(error),
+	}),
 	defaultOptions: {
 		queries: {
 			// Offline too, the requests reach the service worker, which answers from the Offline copy
