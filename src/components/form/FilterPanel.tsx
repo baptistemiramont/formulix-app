@@ -9,6 +9,7 @@ import { Icon } from "@iconify/react";
 import { css } from "@/../styled-system/css";
 import { SearchField } from "@/components/form/SearchField";
 import { HapticButton } from "@/components/HapticButton";
+import type { TItemName } from "@/types/list";
 
 type TFilterPanelProps = PropsWithChildren<{
 	search: {
@@ -19,7 +20,7 @@ type TFilterPanelProps = PropsWithChildren<{
 	};
 	// Unknown until the first page arrives
 	total: number | undefined;
-	itemName: { one: string; other: string };
+	itemName: TItemName;
 	isFiltered: boolean;
 	onClear: () => void;
 }>;

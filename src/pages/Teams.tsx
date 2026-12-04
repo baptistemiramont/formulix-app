@@ -1,59 +1,30 @@
-import { type FunctionComponent, type ReactNode } from "react";
+import { type FunctionComponent } from "react";
 
 import { css } from "@/../styled-system/css";
 import { CardGrid } from "@/components/cards/CardGrid";
 import { TeamCard } from "@/components/cards/TeamCard";
-import { Error } from "@/components/Error";
 import { FilterPanel } from "@/components/form/FilterPanel";
 import { SegmentedControl } from "@/components/form/SegmentedControl";
 import { ToggleButton } from "@/components/form/ToggleButton";
-import { Loader } from "@/components/Loader";
+import { ListResults } from "@/components/ListResults";
 import { Pagination } from "@/components/Pagination";
 import { SharesOfWinsChart } from "@/components/SharesOfWinsChart";
-import { useFilter } from "@/hooks/useFilter";
-import { useListPage } from "@/hooks/useListPage";
-import { usePage } from "@/hooks/usePage";
+import { useList } from "@/hooks/useList";
 import { useRecords } from "@/hooks/useRecords";
-import { useSearchQuery } from "@/hooks/useSearchQuery";
 import { layoutGutters } from "@/styles/layout";
 import { cornerTitle } from "@/styles/title";
+import type { TItemName } from "@/types/list";
 import { teamSchema } from "@/types/schemas/team";
-import {
-	FILTER_STORAGE_KEYS,
-	PAGE_STORAGE_KEYS,
-	STATUS_OPTIONS,
-} from "@/utils/constants";
-import { OFFLINE_MESSAGES } from "@/utils/offline";
+import { STATUS_OPTIONS } from "@/utils/constants";
 import { toTeamColor } from "@/utils/team";
+
+const TEAM_NAME: TItemName = { one: "team", other: "teams" };
 
 export const Teams: FunctionComponent = () => {
 	// The Records carry each team's Share of wins, kept offline along with them
 	const { data: records } = useRecords();
-	const [search, setSearch] = useFilter(FILTER_STORAGE_KEYS.TEAMS_SEARCH);
-	const [status, setStatus] = useFilter(FILTER_STORAGE_KEYS.TEAMS_STATUS);
-	const [titled, setTitled] = useFilter(FILTER_STORAGE_KEYS.TEAMS_TITLED);
-	const [page, setPage] = usePage(PAGE_STORAGE_KEYS.TEAMS);
-	const searchQuery = useSearchQuery(search);
-
-	const { data, error, isPlaceholderData } = useListPage(
-		"teams",
-		{ page, search: searchQuery, status, titled },
-		teamSchema
-	);
-
-	// Another search or filter makes another list: it starts from its first page
-	function changeFilter(
-		setFilter: (value: string) => void,
-		value: string
-	): void {
-		setFilter(value);
-		setPage(1);
-	}
-
-	function clearFilters(): void {
-		[setSearch, setStatus, setTitled].forEach((setFilter) => setFilter(""));
-		setPage(1);
-	}
+	const list = useList("teams", teamSchema, ["status", "titled"]);
+	const { data, error, isPlaceholderData } = list.result;
 
 	const teamsPageStyle = {
 		container: {
@@ -64,41 +35,6 @@ export const Teams: FunctionComponent = () => {
 		},
 	};
 
-	function renderTeams(): ReactNode {
-		if (!data) {
-			return error ? (
-				<Error
-					message="An error has occurred"
-					offlineMessage={
-						searchQuery || status || titled
-							? OFFLINE_MESSAGES.SEARCH
-							: undefined
-					}
-				/>
-			) : (
-				<Loader />
-			);
-		}
-
-		if (data.data.length === 0) {
-			return <p>No teams match the search and filters.</p>;
-		}
-
-		return (
-			<CardGrid isBusy={isPlaceholderData}>
-				{data.data.map((team) => (
-					<TeamCard
-						key={team.id}
-						team={team}
-						slug={team.slug}
-						subtitle={team.isActive ? "Active" : "Inactive"}
-						accentColor={toTeamColor(team.color)}
-					/>
-				))}
-			</CardGrid>
-		);
-	}
-
 	return (
 		<section className={css(layoutGutters, teamsPageStyle.container)}>
 			<h1 className={css(cornerTitle)}>Teams</h1>
@@ -107,36 +43,55 @@ export const Teams: FunctionComponent = () => {
 				search={{
 					id: "teams-search",
 					label: "Search a team",
-					value: search,
-					onChange: (value) => changeFilter(setSearch, value),
+					value: list.search,
+					onChange: list.setSearch,
 				}}
 				total={data?.meta.total}
-				itemName={{ one: "team", other: "teams" }}
-				isFiltered={Boolean(search || status || titled)}
-				onClear={clearFilters}
+				itemName={TEAM_NAME}
+				isFiltered={list.isFiltered}
+				onClear={list.clear}
 			>
 				<SegmentedControl
 					id="teams-status"
 					label="Status"
 					options={STATUS_OPTIONS}
-					value={status}
-					onChange={(value) => changeFilter(setStatus, value)}
+					value={list.filters.status}
+					onChange={(value) => list.setFilter("status", value)}
 				/>
 				<ToggleButton
 					label="Constructors' champions"
 					icon="mdi:trophy-outline"
-					pressed={titled === "true"}
+					pressed={list.filters.titled === "true"}
 					onChange={(pressed) =>
-						changeFilter(setTitled, pressed ? "true" : "")
+						list.setFilter("titled", pressed ? "true" : "")
 					}
 				/>
 			</FilterPanel>
-			{renderTeams()}
+			<ListResults
+				items={data?.data}
+				error={error}
+				isSearched={list.isSearched}
+				itemName={TEAM_NAME}
+			>
+				{(teams) => (
+					<CardGrid isBusy={isPlaceholderData}>
+						{teams.map((team) => (
+							<TeamCard
+								key={team.id}
+								team={team}
+								slug={team.slug}
+								subtitle={team.isActive ? "Active" : "Inactive"}
+								accentColor={toTeamColor(team.color)}
+							/>
+						))}
+					</CardGrid>
+				)}
+			</ListResults>
 			{data && (
 				<Pagination
 					page={data.meta.page}
 					pageCount={data.meta.pageCount}
-					onPageChange={setPage}
+					onPageChange={list.setPage}
 				/>
 			)}
 		</section>
