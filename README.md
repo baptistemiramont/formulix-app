@@ -55,7 +55,7 @@
 | Styling | [Panda CSS](https://panda-css.com), [Saira](https://fonts.google.com/specimen/Saira) |
 | Animation | [GSAP](https://gsap.com) |
 | Build and PWA | [Vite](https://vite.dev), [Vite PWA](https://vite-pwa-org.netlify.app) |
-| Quality | [ESLint](https://eslint.org), TypeScript in strict mode |
+| Quality | [ESLint](https://eslint.org), TypeScript in strict mode, [Vitest](https://vitest.dev) |
 | Delivery | GitHub Actions, nginx |
 
 ## Getting started
@@ -103,6 +103,7 @@ Requirements: Node.js 24, as `.nvmrc` gives it, and npm.
 | `npm run build` | Type-check, then production build in `dist/` |
 | `npm run preview` | Serve the production build locally |
 | `npm run lint` | ESLint over the whole project |
+| `npm test` | The tests of the pure functions in `src/utils`, with Vitest |
 | `npm run build-circuit-layouts` | Redraw the circuit layouts in `src/assets/circuits` |
 | `npm run build-world-map` | Redraw the land and borders of the circuits' map in `src/assets/world-map.json`, from Natural Earth |
 

@@ -7,6 +7,7 @@
 		"dev": "vite",
 		"build": "tsc && vite build",
 		"lint": "eslint .",
+		"test": "vitest run",
 		"preview": "vite preview",
 		"prepare": "panda codegen",
 		"build-circuit-layouts": "node scripts/build-circuit-layouts.js",
@@ -45,7 +46,8 @@
 		"typescript": "^5.2.2",
 		"typescript-eslint": "^8.74.0",
 		"vite": "^8.3.5",
-		"vite-plugin-pwa": "^1.3.0"
+		"vite-plugin-pwa": "^1.3.0",
+		"vitest": "^5.1.2"
 	},
 	"overrides": {
 		"browserslist": "^4.28.7",
