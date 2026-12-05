@@ -1,17 +1,11 @@
-import {
-	type CSSProperties,
-	type FunctionComponent,
-	type KeyboardEvent,
-	type PointerEvent,
-	useEffect,
-	useRef,
-	useState,
-} from "react";
+import { type CSSProperties, type FunctionComponent, useState } from "react";
 
 import { css, cx } from "@/../styled-system/css";
 import { HapticButton } from "@/components/HapticButton";
+import { useChartReading } from "@/hooks/useChartReading";
 import { useElementWidth } from "@/hooks/useElementWidth";
 import type { TAfterRound, TChampionship, TRound } from "@/types/standing";
+import { placeTooltip } from "@/utils/chart";
 import {
 	CHART_SURFACES,
 	findLastRaced,
@@ -295,25 +289,7 @@ export const RoundsChart: FunctionComponent<TRoundsChartProps> = ({
 	const wording = WORDING[championship];
 	const [containerRef, containerWidth] = useElementWidth<HTMLDivElement>();
 	const [focus, setFocus] = useState(() => new Set(initialFocus));
-	const [activeIndex, setActiveIndex] = useState<number | null>(null);
 	const [isKeyOpen, setIsKeyOpen] = useState(false);
-	const chartRef = useRef<HTMLDivElement>(null);
-
-	// A round read by touch stays once the finger lifts, until a tap elsewhere on the page
-	useEffect(() => {
-		if (activeIndex === null) return;
-
-		const closeOnTapElsewhere = (event: Event): void => {
-			if (!chartRef.current?.contains(event.target as Node)) {
-				setActiveIndex(null);
-			}
-		};
-
-		document.addEventListener("pointerdown", closeOnTapElsewhere);
-
-		return () =>
-			document.removeEventListener("pointerdown", closeOnTapElsewhere);
-	}, [activeIndex]);
 
 	const roundsCount = rounds.length;
 	const lastIndex = roundsCount - 1;
@@ -347,6 +323,14 @@ export const RoundsChart: FunctionComponent<TRoundsChartProps> = ({
 
 	const roundWidth = plotWidth / Math.max(1, lastIndex);
 	const roundX = (index: number): number => MARGIN.left + index * roundWidth;
+	// A round is a point: the pointer reads the nearest one
+	const {
+		reading: activeIndex,
+		groupProps,
+		plotProps,
+	} = useChartReading<HTMLDivElement>(0, lastIndex, (x) =>
+		Math.round((x - MARGIN.left) / roundWidth)
+	);
 
 	// The scale holds every line, so lighting one up never moves the others
 	const maxPoints = Math.max(
@@ -391,31 +375,6 @@ export const RoundsChart: FunctionComponent<TRoundsChartProps> = ({
 		MARGIN.top,
 		plotBottom
 	);
-
-	const clampIndex = (index: number): number =>
-		Math.min(lastIndex, Math.max(0, index));
-
-	const handlePointerMove = (event: PointerEvent<SVGSVGElement>): void => {
-		const { left } = event.currentTarget.getBoundingClientRect();
-		const offset = event.clientX - left - MARGIN.left;
-
-		setActiveIndex(clampIndex(Math.round(offset / roundWidth)));
-	};
-
-	const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
-		const moves: Record<string, (index: number) => number> = {
-			ArrowLeft: (index) => index - 1,
-			ArrowRight: (index) => index + 1,
-			Home: () => 0,
-			End: () => lastIndex,
-		};
-		const move = moves[event.key];
-
-		if (!move) return;
-
-		event.preventDefault();
-		setActiveIndex((index) => clampIndex(move(index ?? lastIndex)));
-	};
 
 	const toggleFocus = (key: string): void => {
 		setFocus((keys) => {
@@ -497,25 +456,19 @@ export const RoundsChart: FunctionComponent<TRoundsChartProps> = ({
 		</>
 	);
 
-	// The tooltip opens away from the nearest edge
 	const tooltipPosition = {
-		...(activeX > width / 2
-			? { right: width - activeX + 12 }
-			: { left: activeX + 12 }),
+		...placeTooltip(activeX, width),
 		top: MARGIN.top,
 	};
 
 	return (
 		<div className={chartStyle.container}>
 			<div
-				ref={chartRef}
+				{...groupProps}
 				className={chartStyle.chartArea}
 				role="group"
 				aria-label={`Points after each round of the ${season} ${wording.championship}`}
 				tabIndex={0}
-				onKeyDown={handleKeyDown}
-				onFocus={() => setActiveIndex((index) => index ?? lastIndex)}
-				onBlur={() => setActiveIndex(null)}
 			>
 				<div ref={containerRef} style={{ height }}>
 					{width > 0 && (
@@ -524,16 +477,7 @@ export const RoundsChart: FunctionComponent<TRoundsChartProps> = ({
 							width={width}
 							height={height}
 							aria-hidden="true"
-							onPointerMove={handlePointerMove}
-							onPointerDown={handlePointerMove}
-							// A lifted finger leaves the chart too: only the mouse closes the round by leaving
-							onPointerLeave={(event) => {
-								if (event.pointerType !== "touch") {
-									setActiveIndex(null);
-								}
-							}}
-							// The page took the finger to scroll: no round was read
-							onPointerCancel={() => setActiveIndex(null)}
+							{...plotProps}
 						>
 							{pointTicks.map((points) => (
 								<g key={points}>
