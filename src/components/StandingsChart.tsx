@@ -1,20 +1,21 @@
-import {
-	type CSSProperties,
-	type FunctionComponent,
-	type KeyboardEvent,
-	type PointerEvent,
-	useEffect,
-	useRef,
-	useState,
-} from "react";
+import { type CSSProperties, type FunctionComponent } from "react";
 
 import { css } from "@/../styled-system/css";
+import { useChartReading } from "@/hooks/useChartReading";
 import { useElementWidth } from "@/hooks/useElementWidth";
+import {
+	chartCrosshair,
+	chartGroup,
+	chartPlot,
+	chartTooltip,
+	chartTooltipLabel,
+} from "@/styles/chart";
 import type {
 	TChampionship,
 	TStanding,
 	TStandingsBand,
 } from "@/types/standing";
+import { placeTooltip } from "@/utils/chart";
 import {
 	findBand,
 	FIRST_CHAMPIONSHIP_SEASON,
@@ -107,18 +108,10 @@ const RUNNING_MARKER = {
 const CURRENT_BAND_OPACITY = 0.1;
 
 const chartStyle = {
-	container: css({
+	container: css(chartGroup, {
 		position: "relative",
 		padding: 3,
 		backgroundColor: "surface",
-		outline: "none",
-		// A finger resting on a season reads it: iOS must not select the labels nor open its Copy menu
-		userSelect: "none",
-		WebkitUserSelect: "none",
-		WebkitTouchCallout: "none",
-		_focusVisible: {
-			boxShadow: "0 0 0 2px token(colors.accent)",
-		},
 		lg: {
 			padding: 4,
 		},
@@ -126,11 +119,7 @@ const chartStyle = {
 	chartArea: css({
 		position: "relative",
 	}),
-	svg: css({
-		display: "block",
-		overflow: "visible",
-		touchAction: "pan-y",
-	}),
+	svg: css(chartPlot),
 	formerBand: css({
 		fill: "surfaceMuted",
 	}),
@@ -150,10 +139,7 @@ const chartStyle = {
 		fontSize: "12px",
 		fontVariantNumeric: "tabular-nums",
 	}),
-	crosshair: css({
-		stroke: "textMuted",
-		strokeWidth: 1,
-	}),
+	crosshair: css(chartCrosshair),
 	line: css({
 		fill: "none",
 		stroke: "text",
@@ -194,27 +180,12 @@ const chartStyle = {
 		},
 		_before: markerBefore,
 	}),
-	tooltip: css({
-		position: "absolute",
-		zIndex: 1,
+	tooltip: css(chartTooltip, {
 		display: "grid",
 		gap: 0.5,
 		minWidth: "150px",
-		paddingX: 3,
-		paddingY: 2,
-		backgroundColor: "surface",
-		borderWidth: "1px",
-		borderColor: "line",
-		boxShadow: "0 4px 16px rgba(0, 0, 0, 0.12)",
-		pointerEvents: "none",
 	}),
-	tooltipLabel: css({
-		color: "textMuted",
-		textStyle: "label",
-		lg: {
-			fontSize: "xs",
-		},
-	}),
+	tooltipLabel: css(chartTooltipLabel),
 	tooltipValue: css({
 		textStyle: "figure",
 		fontSize: "xl",
@@ -254,24 +225,6 @@ export const StandingsChart: FunctionComponent<TStandingsChartProps> = ({
 }: TStandingsChartProps) => {
 	const wording = WORDING[championship];
 	const [containerRef, containerWidth] = useElementWidth<HTMLDivElement>();
-	const [activeSeason, setActiveSeason] = useState<number | null>(null);
-	const chartRef = useRef<HTMLDivElement>(null);
-
-	// A season read by touch stays once the finger lifts, until a tap elsewhere on the page
-	useEffect(() => {
-		if (activeSeason === null) return;
-
-		const closeOnTapElsewhere = (event: Event): void => {
-			if (!chartRef.current?.contains(event.target as Node)) {
-				setActiveSeason(null);
-			}
-		};
-
-		document.addEventListener("pointerdown", closeOnTapElsewhere);
-
-		return () =>
-			document.removeEventListener("pointerdown", closeOnTapElsewhere);
-	}, [activeSeason]);
 
 	const standingsBySeason = new Map(
 		standings.map((standing) => [standing.season, standing])
@@ -291,6 +244,16 @@ export const StandingsChart: FunctionComponent<TStandingsChartProps> = ({
 		MARGIN.left + (season - firstSeason) * seasonWidth;
 	const seasonX = (season: number): number =>
 		seasonStartX(season) + seasonWidth / 2;
+	// A season is a band: the pointer reads the one it is over
+	const {
+		reading: activeSeason,
+		groupProps,
+		plotProps,
+	} = useChartReading<HTMLDivElement>(
+		firstSeason,
+		lastSeason,
+		(x) => firstSeason + Math.floor((x - MARGIN.left) / seasonWidth)
+	);
 	// Titles in a row stay apart on a narrow chart
 	const titleRadius = Math.max(
 		MIN_TITLE_RADIUS,
@@ -373,42 +336,13 @@ export const StandingsChart: FunctionComponent<TStandingsChartProps> = ({
 			? lastStanding
 			: undefined;
 
-	const clampSeason = (season: number): number =>
-		Math.min(lastSeason, Math.max(firstSeason, season));
-
-	const handlePointerMove = (event: PointerEvent<SVGSVGElement>): void => {
-		const { left } = event.currentTarget.getBoundingClientRect();
-		const offset = event.clientX - left - MARGIN.left;
-
-		setActiveSeason(
-			clampSeason(firstSeason + Math.floor(offset / seasonWidth))
-		);
-	};
-
-	const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
-		const moves: Record<string, (season: number) => number> = {
-			ArrowLeft: (season) => season - 1,
-			ArrowRight: (season) => season + 1,
-			Home: () => firstSeason,
-			End: () => lastSeason,
-		};
-		const move = moves[event.key];
-
-		if (!move) return;
-
-		event.preventDefault();
-		setActiveSeason((season) => clampSeason(move(season ?? lastSeason)));
-	};
-
 	const activeX = activeSeason === null ? 0 : seasonX(activeSeason);
 	// The tooltip opens away from the nearest edge, and from the point it describes
 	const isActiveHigh =
 		!activeStanding ||
 		standingY(activeStanding) < MARGIN.top + plotHeight / 2;
 	const tooltipPosition = {
-		...(activeX > width / 2
-			? { right: width - activeX + 12 }
-			: { left: activeX + 12 }),
+		...placeTooltip(activeX, width),
 		...(isActiveHigh
 			? { bottom: height - bandsBottom }
 			: { top: MARGIN.top }),
@@ -416,14 +350,11 @@ export const StandingsChart: FunctionComponent<TStandingsChartProps> = ({
 
 	return (
 		<div
-			ref={chartRef}
+			{...groupProps}
 			className={chartStyle.container}
 			role="group"
 			aria-label={`${name}'s ${wording.championship} position by season, from ${firstSeason} to ${lastSeason}`}
 			tabIndex={0}
-			onKeyDown={handleKeyDown}
-			onFocus={() => setActiveSeason((season) => season ?? lastSeason)}
-			onBlur={() => setActiveSeason(null)}
 		>
 			<div
 				ref={containerRef}
@@ -436,16 +367,7 @@ export const StandingsChart: FunctionComponent<TStandingsChartProps> = ({
 						width={width}
 						height={height}
 						aria-hidden="true"
-						onPointerMove={handlePointerMove}
-						onPointerDown={handlePointerMove}
-						// A lifted finger leaves the chart too: only the mouse closes the season by leaving
-						onPointerLeave={(event) => {
-							if (event.pointerType !== "touch") {
-								setActiveSeason(null);
-							}
-						}}
-						// The page took the finger to scroll: no season was read
-						onPointerCancel={() => setActiveSeason(null)}
+						{...plotProps}
 					>
 						{bandShapes.map(
 							({
