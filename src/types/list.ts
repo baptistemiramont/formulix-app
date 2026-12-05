@@ -4,7 +4,7 @@ import type { filterOptionSchema, listMetaSchema } from "./schemas/list";
 
 export type TFilterOption = z.infer<typeof filterOptionSchema>;
 
-export type TListMeta = z.infer<typeof listMetaSchema>;
+type TListMeta = z.infer<typeof listMetaSchema>;
 
 export type TListPage<T> = {
 	data: T[];

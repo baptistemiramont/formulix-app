@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import type { CSSProperties, FunctionComponent } from "react";
 
 import { css, cx } from "@/../styled-system/css";
+import defaultTeamImage from "@/assets/default-team.png";
 import { CircuitLayout } from "@/components/CircuitLayout";
 
 type TCardProps = {
@@ -162,7 +163,7 @@ export const Card: FunctionComponent<TCardProps> = ({
 						loading="lazy"
 						onError={(e) => {
 							(e.target as HTMLImageElement).src =
-								"/assets/images/default-team.png";
+								defaultTeamImage;
 						}}
 					/>
 				)}

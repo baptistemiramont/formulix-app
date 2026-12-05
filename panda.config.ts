@@ -1,6 +1,6 @@
 import { defineConfig, defineTextStyles } from "@pandacss/dev";
 
-export const textStyles = defineTextStyles({
+const textStyles = defineTextStyles({
 	body: {
 		description: "The body text style - used in paragraphs",
 		value: {
@@ -56,7 +56,7 @@ export const textStyles = defineTextStyles({
 
 export default defineConfig({
 	preflight: true,
-	include: ["./src/**/*.{js,jsx,ts,tsx}", "./pages/**/*.{js,jsx,ts,tsx}"],
+	include: ["./src/**/*.{js,jsx,ts,tsx}"],
 	exclude: [],
 	conditions: {
 		extend: {

@@ -24,7 +24,7 @@ export default defineConfig({
 				name: "Formulix",
 				short_name: "Formulix",
 				description:
-					"Formulix: Dive into F1 history and present ! Explore detailed profiles of teams and drivers from both the current season and past years, all in one app.",
+					"Your ultimate F1 companion: drivers, teams, circuits and standings from more than 70 years of Formula 1, in an app you can install.",
 				start_url: "/",
 				scope: "/",
 				display: "standalone",
