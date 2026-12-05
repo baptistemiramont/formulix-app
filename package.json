@@ -1,7 +1,17 @@
 {
-	"name": "formulix_app",
+	"name": "formulix-app",
+	"description": "Your ultimate F1 companion: drivers, teams, circuits and standings from more than 70 years of Formula 1, in an app you can install",
 	"private": true,
 	"version": "1.0.0",
+	"author": "Baptiste Miramont",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/baptistemiramont/formulix-app.git"
+	},
+	"bugs": {
+		"url": "https://github.com/baptistemiramont/formulix-app/issues"
+	},
+	"homepage": "https://formulix.baptistemiramont.fr",
 	"type": "module",
 	"scripts": {
 		"dev": "vite",
