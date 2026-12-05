@@ -19,11 +19,20 @@ import { CircuitCard } from "@/components/cards/CircuitCard";
 import { HapticButton } from "@/components/HapticButton";
 import type { TCircuitOnMap } from "@/types/circuit";
 import {
+	getDistance,
+	getFittedView,
+	getZoomBounds,
 	MAP_HEIGHT,
 	MAP_WIDTH,
+	panView,
+	pinchView,
 	project,
 	spreadSameSpots,
+	type TFramePoint,
+	type TFrameSize,
+	type TMapView,
 	toPath,
+	zoomAround,
 } from "@/utils/map";
 
 type TCircuitsMapProps = {
@@ -32,18 +41,9 @@ type TCircuitsMapProps = {
 	isBusy: boolean;
 };
 
-type TView = { scale: number; x: number; y: number };
-
-type TSize = { width: number; height: number };
-
-type TPoint = { x: number; y: number };
-
 // Drawn once, the first time the map shows
 const LAND_PATH = toPath(worldMap.land, worldMap.grid, true);
 const BORDERS_PATH = toPath(worldMap.borders, worldMap.grid, false);
-
-// How much closer than the whole world the map zooms: enough to tell Imola from Mugello on a phone
-const MAX_ZOOM = 16;
 
 // A tap on + or -, or a double click
 const ZOOM_STEP = 2;
@@ -57,70 +57,13 @@ const DRAG_THRESHOLD_PX = 5;
 // A press of an arrow key
 const PAN_STEP_PX = 80;
 
-// The world covers the frame at the farthest zoom: no empty band around it
-function getMinScale({ width, height }: TSize): number {
-	return Math.max(width / MAP_WIDTH, height / MAP_HEIGHT);
-}
-
-function clampScale(scale: number, size: TSize): number {
-	const minScale = getMinScale(size);
-
-	return Math.min(Math.max(scale, minScale), minScale * MAX_ZOOM);
-}
-
-// Kept within the zoom's bounds, the world still covering the frame
-function clampView(view: TView, size: TSize): TView {
-	const scale = clampScale(view.scale, size);
-
-	return {
-		scale,
-		x: Math.min(0, Math.max(size.width - MAP_WIDTH * scale, view.x)),
-		y: Math.min(0, Math.max(size.height - MAP_HEIGHT * scale, view.y)),
-	};
-}
-
-// The whole world, centred on Greenwich: Europe and Africa in sight on a phone, which only shows part of it
-function getFittedView(size: TSize): TView {
-	const scale = getMinScale(size);
-
-	return {
-		scale,
-		x: (size.width - MAP_WIDTH * scale) / 2,
-		y: (size.height - MAP_HEIGHT * scale) / 2,
-	};
-}
-
-// Zoomed by a factor around a point of the frame, which stays under the finger or the pointer
-function zoomAround(
-	view: TView,
-	factor: number,
-	{ x, y }: TPoint,
-	size: TSize
-): TView {
-	const scale = clampScale(view.scale * factor, size);
-	const ratio = scale / view.scale;
-
-	return clampView(
-		{ scale, x: x - (x - view.x) * ratio, y: y - (y - view.y) * ratio },
-		size
-	);
-}
-
 function toFramePoint(
 	element: HTMLElement,
 	{ clientX, clientY }: { clientX: number; clientY: number }
-): TPoint {
+): TFramePoint {
 	const { left, top } = element.getBoundingClientRect();
 
 	return { x: clientX - left, y: clientY - top };
-}
-
-function getMiddle(a: TPoint, b: TPoint): TPoint {
-	return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-}
-
-function getDistance(a: TPoint, b: TPoint): number {
-	return Math.hypot(a.x - b.x, a.y - b.y);
 }
 
 const mapStyle = {
@@ -351,15 +294,15 @@ export const CircuitsMap: FunctionComponent<TCircuitsMapProps> = ({
 	isBusy,
 }) => {
 	const viewportRef = useRef<HTMLDivElement>(null);
-	const sizeRef = useRef<TSize>({ width: 0, height: 0 });
-	const viewRef = useRef<TView>({ scale: 1, x: 0, y: 0 });
+	const sizeRef = useRef<TFrameSize>({ width: 0, height: 0 });
+	const viewRef = useRef<TMapView>({ scale: 1, x: 0, y: 0 });
 	const animationRef = useRef<ReturnType<typeof setTimeout>>();
 	// The fingers or the mouse pressing the map, where they are now
-	const pointersRef = useRef(new Map<number, TPoint>());
+	const pointersRef = useRef(new Map<number, TFramePoint>());
 	// Where the fingers started from, and the view then
 	const gestureRef = useRef<{
-		view: TView;
-		points: TPoint[];
+		view: TMapView;
+		points: TFramePoint[];
 		isDragging: boolean;
 	} | null>(null);
 	// A drag ends with a click, which is not a tap on the map
@@ -390,19 +333,19 @@ export const CircuitsMap: FunctionComponent<TCircuitsMapProps> = ({
 	}, [circuits]);
 
 	// Set on the viewport itself rather than rendered: a drag moves the map at every frame without React
-	const showView = useCallback((view: TView, isAnimated = false): void => {
+	const showView = useCallback((view: TMapView, isAnimated = false): void => {
 		const viewport = viewportRef.current;
 
 		if (!viewport) return;
 
-		const minScale = getMinScale(sizeRef.current);
+		const bounds = getZoomBounds(view, sizeRef.current);
 
 		viewRef.current = view;
 		viewport.style.setProperty("--map-scale", String(view.scale));
 		viewport.style.setProperty("--map-x", String(view.x));
 		viewport.style.setProperty("--map-y", String(view.y));
 		// Zoomed in, a swipe moves the map; at the farthest, it scrolls the page
-		viewport.dataset.zoomed = String(view.scale > minScale * 1.001);
+		viewport.dataset.zoomed = String(!bounds.isFarthest);
 
 		clearTimeout(animationRef.current);
 		viewport.dataset.animated = String(isAnimated);
@@ -413,13 +356,11 @@ export const CircuitsMap: FunctionComponent<TCircuitsMapProps> = ({
 			}, ZOOM_ANIMATION_MS);
 		}
 
-		const isFarthest = view.scale <= minScale * 1.001;
-		const isClosest = view.scale >= minScale * MAX_ZOOM * 0.999;
-
-		setZoomBounds((bounds) =>
-			bounds.isFarthest === isFarthest && bounds.isClosest === isClosest
-				? bounds
-				: { isFarthest, isClosest }
+		setZoomBounds((current) =>
+			current.isFarthest === bounds.isFarthest &&
+			current.isClosest === bounds.isClosest
+				? current
+				: bounds
 		);
 	}, []);
 
@@ -454,7 +395,7 @@ export const CircuitsMap: FunctionComponent<TCircuitsMapProps> = ({
 		const handleWheel = (event: WheelEvent): void => {
 			const view = viewRef.current;
 			const size = sizeRef.current;
-			const minScale = getMinScale(size);
+			const { isFarthest, isClosest } = getZoomBounds(view, size);
 			const delta =
 				event.deltaMode === WheelEvent.DOM_DELTA_LINE
 					? event.deltaY * 16
@@ -462,8 +403,7 @@ export const CircuitsMap: FunctionComponent<TCircuitsMapProps> = ({
 			// A trackpad pinch comes as a wheel with Ctrl, in smaller steps
 			const factor = Math.exp(-delta * (event.ctrlKey ? 0.01 : 0.002));
 			const isAtBound =
-				(factor < 1 && view.scale <= minScale * 1.001) ||
-				(factor > 1 && view.scale >= minScale * MAX_ZOOM * 0.999);
+				(factor < 1 && isFarthest) || (factor > 1 && isClosest);
 
 			// Past the zoom's bounds, the wheel scrolls the page again; a pinch never zooms the page instead
 			if (isAtBound && !event.ctrlKey) return;
@@ -529,37 +469,18 @@ export const CircuitsMap: FunctionComponent<TCircuitsMapProps> = ({
 
 		if (!second || !secondStart) {
 			showView(
-				clampView(
-					{
-						...view,
-						x: view.x + first.x - firstStart.x,
-						y: view.y + first.y - firstStart.y,
-					},
+				panView(
+					view,
+					first.x - firstStart.x,
+					first.y - firstStart.y,
 					size
 				)
 			);
 			return;
 		}
 
-		// The point of the world between the fingers stays between them
-		const startMiddle = getMiddle(firstStart, secondStart);
-		const middle = getMiddle(first, second);
-		const startDistance = getDistance(firstStart, secondStart) || 1;
-		const scale = clampScale(
-			(view.scale * getDistance(first, second)) / startDistance,
-			size
-		);
-		const ratio = scale / view.scale;
-
 		showView(
-			clampView(
-				{
-					scale,
-					x: middle.x - (startMiddle.x - view.x) * ratio,
-					y: middle.y - (startMiddle.y - view.y) * ratio,
-				},
-				size
-			)
+			pinchView(view, [firstStart, secondStart], [first, second], size)
 		);
 	}
 
@@ -617,7 +538,6 @@ export const CircuitsMap: FunctionComponent<TCircuitsMapProps> = ({
 	}
 
 	function handleKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
-		const view = viewRef.current;
 		const moves: Record<string, [number, number]> = {
 			ArrowLeft: [PAN_STEP_PX, 0],
 			ArrowRight: [-PAN_STEP_PX, 0],
@@ -634,10 +554,7 @@ export const CircuitsMap: FunctionComponent<TCircuitsMapProps> = ({
 		} else if (moves[event.key]) {
 			const [dx, dy] = moves[event.key];
 
-			showView(
-				clampView({ ...view, x: view.x + dx, y: view.y + dy }, sizeRef.current),
-				true
-			);
+			showView(panView(viewRef.current, dx, dy, sizeRef.current), true);
 		} else {
 			return;
 		}
