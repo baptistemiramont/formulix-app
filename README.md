@@ -138,6 +138,14 @@ Every pull request and every push to `main` run the checks: an audit that turns 
 - [Saira](https://fonts.google.com/specimen/Saira) typeface by Omnibus-Type, under the SIL Open Font License.
 - Icons from [Material Design Icons](https://pictogrammers.com/library/mdi/), through [Iconify](https://iconify.design).
 
+## Licence
+
+The code is released under the [MIT License](LICENSE). It does not cover:
+
+- the circuit layouts, under bacinger/f1-circuits' MIT licence, and the Saira typeface, under the SIL Open Font License ([`src/assets/fonts/Saira/OFL.txt`](src/assets/fonts/Saira/OFL.txt));
+- the default team image, a tyre bearing Pirelli's marks;
+- the Formulix name and icon, and the screenshots, which show logos and photos of their owners.
+
 ## Disclaimer
 
 Formulix is an independent fan project. It is not affiliated with, endorsed by, or associated with Formula One, the FIA, or any official Formula 1 team, sponsor, driver or organisation. All logos, names, images and brand references belong to their respective owners.
