@@ -9,7 +9,7 @@ import tseslint from "typescript-eslint";
 
 export default defineConfig([
 	// Built or generated: what is linted is their source
-	globalIgnores(["dist", "dev-dist", "styled-system"]),
+	globalIgnores(["dist", "styled-system"]),
 	js.configs.recommended,
 	tseslint.configs.recommended,
 	reactHooks.configs.flat.recommended,
