@@ -4,6 +4,13 @@ import { css, cx } from "@/../styled-system/css";
 import { HapticButton } from "@/components/HapticButton";
 import { useChartReading } from "@/hooks/useChartReading";
 import { useElementWidth } from "@/hooks/useElementWidth";
+import {
+	chartCrosshair,
+	chartGroup,
+	chartPlot,
+	chartTooltip,
+	chartTooltipLabel,
+} from "@/styles/chart";
 import type { TAfterRound, TChampionship, TRound } from "@/types/standing";
 import { placeTooltip } from "@/utils/chart";
 import {
@@ -95,22 +102,10 @@ const chartStyle = {
 			padding: 4,
 		},
 	}),
-	chartArea: css({
+	chartArea: css(chartGroup, {
 		position: "relative",
-		outline: "none",
-		// A finger resting on a round reads it: iOS must not select the labels nor open its Copy menu
-		userSelect: "none",
-		WebkitUserSelect: "none",
-		WebkitTouchCallout: "none",
-		_focusVisible: {
-			boxShadow: "0 0 0 2px token(colors.accent)",
-		},
 	}),
-	svg: css({
-		display: "block",
-		overflow: "visible",
-		touchAction: "pan-y",
-	}),
+	svg: css(chartPlot),
 	grid: css({
 		stroke: "line",
 		strokeWidth: 1,
@@ -120,10 +115,7 @@ const chartStyle = {
 		fontSize: "12px",
 		fontVariantNumeric: "tabular-nums",
 	}),
-	crosshair: css({
-		stroke: "textMuted",
-		strokeWidth: 1,
-	}),
+	crosshair: css(chartCrosshair),
 	// Every line as context, behind the ones in colour
 	line: css({
 		fill: "none",
@@ -156,30 +148,15 @@ const chartStyle = {
 		display: "grid",
 		gap: 1.5,
 	}),
-	tooltip: css({
-		position: "absolute",
-		zIndex: 1,
+	tooltip: css(chartTooltip, {
 		minWidth: "220px",
 		maxWidth: "320px",
-		paddingX: 3,
-		paddingY: 2,
-		backgroundColor: "surface",
-		borderWidth: "1px",
-		borderColor: "line",
-		boxShadow: "0 4px 16px rgba(0, 0, 0, 0.12)",
-		pointerEvents: "none",
 	}),
 	// Below the chart on a phone, telling the latest round until a finger picks another
 	staticReadout: css({
 		marginTop: 3,
 	}),
-	tooltipLabel: css({
-		color: "textMuted",
-		textStyle: "label",
-		lg: {
-			fontSize: "xs",
-		},
-	}),
+	tooltipLabel: css(chartTooltipLabel),
 	tooltipRow: css({
 		display: "contents",
 	}),

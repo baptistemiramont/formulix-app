@@ -3,6 +3,13 @@ import { type CSSProperties, type FunctionComponent } from "react";
 import { css } from "@/../styled-system/css";
 import { useChartReading } from "@/hooks/useChartReading";
 import { useElementWidth } from "@/hooks/useElementWidth";
+import {
+	chartCrosshair,
+	chartGroup,
+	chartPlot,
+	chartTooltip,
+	chartTooltipLabel,
+} from "@/styles/chart";
 import type {
 	TChampionship,
 	TStanding,
@@ -101,18 +108,10 @@ const RUNNING_MARKER = {
 const CURRENT_BAND_OPACITY = 0.1;
 
 const chartStyle = {
-	container: css({
+	container: css(chartGroup, {
 		position: "relative",
 		padding: 3,
 		backgroundColor: "surface",
-		outline: "none",
-		// A finger resting on a season reads it: iOS must not select the labels nor open its Copy menu
-		userSelect: "none",
-		WebkitUserSelect: "none",
-		WebkitTouchCallout: "none",
-		_focusVisible: {
-			boxShadow: "0 0 0 2px token(colors.accent)",
-		},
 		lg: {
 			padding: 4,
 		},
@@ -120,11 +119,7 @@ const chartStyle = {
 	chartArea: css({
 		position: "relative",
 	}),
-	svg: css({
-		display: "block",
-		overflow: "visible",
-		touchAction: "pan-y",
-	}),
+	svg: css(chartPlot),
 	formerBand: css({
 		fill: "surfaceMuted",
 	}),
@@ -144,10 +139,7 @@ const chartStyle = {
 		fontSize: "12px",
 		fontVariantNumeric: "tabular-nums",
 	}),
-	crosshair: css({
-		stroke: "textMuted",
-		strokeWidth: 1,
-	}),
+	crosshair: css(chartCrosshair),
 	line: css({
 		fill: "none",
 		stroke: "text",
@@ -188,27 +180,12 @@ const chartStyle = {
 		},
 		_before: markerBefore,
 	}),
-	tooltip: css({
-		position: "absolute",
-		zIndex: 1,
+	tooltip: css(chartTooltip, {
 		display: "grid",
 		gap: 0.5,
 		minWidth: "150px",
-		paddingX: 3,
-		paddingY: 2,
-		backgroundColor: "surface",
-		borderWidth: "1px",
-		borderColor: "line",
-		boxShadow: "0 4px 16px rgba(0, 0, 0, 0.12)",
-		pointerEvents: "none",
 	}),
-	tooltipLabel: css({
-		color: "textMuted",
-		textStyle: "label",
-		lg: {
-			fontSize: "xs",
-		},
-	}),
+	tooltipLabel: css(chartTooltipLabel),
 	tooltipValue: css({
 		textStyle: "figure",
 		fontSize: "xl",
