@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 import { THEME_COLORS, THEME_STORAGE_KEY } from "@/utils/constants";
 
-export type TTheme = keyof typeof THEME_COLORS;
+type TTheme = keyof typeof THEME_COLORS;
 
 export type TThemePreference = TTheme | "system";
 

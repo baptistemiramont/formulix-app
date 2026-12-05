@@ -1,5 +1,5 @@
 export const API_URL: string = import.meta.env.VITE_API_URL;
-export const API_KEY: string = import.meta.env.VITE_API_KEY;
+const API_KEY: string = import.meta.env.VITE_API_KEY;
 
 export const QUERY_HEADERS = {
 	APIKey: API_KEY,
@@ -41,9 +41,6 @@ export const SEARCH_DEBOUNCE_MS = 300;
 
 // A single letter would find most of a list
 export const SEARCH_MIN_LENGTH = 2;
-
-// The value of the team filter for the drivers without a current team
-export const NO_CURRENT_TEAM = "none";
 
 // The circuits as cards, page by page, or all of them on the world map
 export const CIRCUITS_VIEWS = {

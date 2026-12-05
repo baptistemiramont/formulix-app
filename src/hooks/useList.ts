@@ -9,7 +9,7 @@ import { useSearchQuery } from "@/hooks/useSearchQuery";
 import type { TListPage, TListQuery } from "@/types/list";
 import { getSessionValue, setSessionValue } from "@/utils/session";
 
-export type TList<TItem, TName extends string> = {
+type TList<TItem, TName extends string> = {
 	search: string;
 	setSearch: (search: string) => void;
 	filters: Record<TName, string>;

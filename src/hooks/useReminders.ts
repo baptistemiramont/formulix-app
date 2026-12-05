@@ -8,7 +8,7 @@ import {
 import { canPush, needsInstall, toApplicationServerKey } from "@/utils/reminder";
 
 // unavailable: no push here, the bell stays hidden; install: Safari on iPhone before the app is on the Home Screen
-export type TReminderState = "unavailable" | "install" | "off" | "on" | "blocked";
+type TReminderState = "unavailable" | "install" | "off" | "on" | "blocked";
 
 export type TReminders = {
 	state: TReminderState;
