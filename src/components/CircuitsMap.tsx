@@ -123,6 +123,228 @@ function getDistance(a: TPoint, b: TPoint): number {
 	return Math.hypot(a.x - b.x, a.y - b.y);
 }
 
+const mapStyle = {
+	frame: css({
+		position: "relative",
+		overflow: "hidden",
+		"@supports (overflow: clip)": {
+			overflow: "clip",
+		},
+		// Tall on a phone, which shows part of the world at a time; the whole world on a computer
+		aspectRatio: "4 / 5",
+		backgroundColor: "surface",
+		borderTopWidth: "2px",
+		borderRightWidth: "2px",
+		borderColor: "line",
+		borderTopRightRadius: "2xl",
+		transition: "var(--default-animation)",
+		"&[aria-busy=true]": {
+			opacity: 0.5,
+		},
+		sm: {
+			aspectRatio: "1",
+		},
+		md: {
+			aspectRatio: "3 / 2",
+		},
+		lg: {
+			aspectRatio: "var(--world-ratio)",
+		},
+	}),
+	viewport: css({
+		position: "absolute",
+		inset: 0,
+		// Clipped rather than hidden, as the frame: focusing a circuit out of sight must not scroll the map away from its view
+		overflow: "hidden",
+		"@supports (overflow: clip)": {
+			overflow: "clip",
+		},
+		// The circuit chosen rises over the others, never over the legend, the zoom or its card
+		isolation: "isolate",
+		cursor: "grab",
+		userSelect: "none",
+		WebkitUserSelect: "none",
+		touchAction: "pan-y",
+		"&[data-zoomed=true]": {
+			touchAction: "none",
+		},
+		"&[data-dragging=true]": {
+			cursor: "grabbing",
+		},
+		_focusVisible: {
+			outline: "2px solid token(colors.accentText)",
+			outlineOffset: "-2px",
+		},
+	}),
+	stage: css({
+		position: "absolute",
+		top: 0,
+		left: 0,
+		transformOrigin: "0 0",
+		transform:
+			"translate(calc(var(--map-x) * 1px), calc(var(--map-y) * 1px)) scale(var(--map-scale))",
+		"[data-animated=true] &": {
+			transition: `transform ${ZOOM_ANIMATION_MS}ms ease`,
+		},
+	}),
+	land: css({
+		fill: "surfaceMuted",
+	}),
+	borders: css({
+		fill: "none",
+		stroke: "line",
+		// A hairline whatever the zoom
+		strokeWidth: "calc(1px / var(--map-scale))",
+		strokeLinejoin: "round",
+	}),
+	point: css({
+		"--point-fill": "token(colors.surface)",
+		"--point-inner": "0 0 #0000",
+		"--point-outline": "0 0 #0000",
+		position: "absolute",
+		left: "calc((var(--map-x) + var(--point-x) * var(--map-scale) + var(--spread-x)) * 1px)",
+		top: "calc((var(--map-y) + var(--point-y) * var(--map-scale) + var(--spread-y)) * 1px)",
+		display: "grid",
+		placeItems: "center",
+		// Wide enough for a finger, the dot itself smaller
+		width: 6,
+		height: 6,
+		translate: "-50% -50%",
+		borderRadius: "full",
+		cursor: "pointer",
+		WebkitTapHighlightColor: "transparent",
+		_before: {
+			content: "\"\"",
+			width: 2.5,
+			height: 2.5,
+			backgroundColor: "var(--point-fill)",
+			borderRadius: "full",
+			// A ring of the sea keeps a dot apart from the land and from the dots under it
+			boxShadow:
+				"var(--point-inner), 0 0 0 2px token(colors.surface), var(--point-outline)",
+			transition: "var(--default-animation)",
+		},
+		"&[data-active=true]": {
+			"--point-fill": "token(colors.accent)",
+		},
+		"&[data-active=false]": {
+			"--point-inner": "inset 0 0 0 2px token(colors.textMuted)",
+		},
+		"&:hover::before, &:focus-visible::before": {
+			transform: "scale(1.4)",
+		},
+		_focusVisible: {
+			outline: "none",
+		},
+		"&[aria-pressed=true]": {
+			"--point-outline": "0 0 0 4px token(colors.text)",
+			zIndex: 1,
+		},
+		"&[aria-pressed=true]::before": {
+			transform: "scale(1.4)",
+		},
+		"[data-animated=true] &": {
+			transition: `left ${ZOOM_ANIMATION_MS}ms ease, top ${ZOOM_ANIMATION_MS}ms ease`,
+		},
+	}),
+	legend: css({
+		position: "absolute",
+		top: 3,
+		left: 3,
+		display: "flex",
+		gap: 3,
+		paddingY: 1,
+		paddingX: 2,
+		color: "textMuted",
+		textStyle: "label",
+		backgroundColor: "color-mix(in srgb, token(colors.surface) 85%, transparent)",
+		borderRadius: "md",
+		pointerEvents: "none",
+	}),
+	legendItem: css({
+		display: "flex",
+		alignItems: "center",
+		gap: 1.5,
+		_before: {
+			content: "\"\"",
+			width: 2.5,
+			height: 2.5,
+			borderRadius: "full",
+		},
+		"&[data-active=true]::before": {
+			backgroundColor: "accent",
+		},
+		"&[data-active=false]::before": {
+			boxShadow: "inset 0 0 0 2px token(colors.textMuted)",
+		},
+	}),
+	zoom: css({
+		position: "absolute",
+		top: 3,
+		right: 3,
+		display: "grid",
+		gap: 1,
+		padding: 1,
+		backgroundColor: "surface",
+		borderWidth: "1px",
+		borderColor: "line",
+		borderRadius: "md",
+	}),
+	zoomButton: css({
+		display: "grid",
+		placeItems: "center",
+		width: 8,
+		height: 8,
+		color: "textMuted",
+		fontSize: 18,
+		borderRadius: "sm",
+		cursor: "pointer",
+		transition: "var(--default-animation)",
+		_hover: {
+			color: "text",
+			backgroundColor: "surfaceMuted",
+		},
+		_disabled: {
+			opacity: 0.4,
+			cursor: "default",
+			pointerEvents: "none",
+		},
+	}),
+	dock: css({
+		position: "absolute",
+		bottom: 3,
+		left: 3,
+		width: "10.5rem",
+		md: {
+			width: "13rem",
+		},
+		lg: {
+			width: "15rem",
+		},
+	}),
+	close: css({
+		position: "absolute",
+		zIndex: 1,
+		top: 2,
+		right: 2,
+		display: "grid",
+		placeItems: "center",
+		width: 7,
+		height: 7,
+		color: "textMuted",
+		fontSize: 16,
+		backgroundColor: "surface",
+		borderWidth: "1px",
+		borderColor: "line",
+		borderRadius: "full",
+		cursor: "pointer",
+		transition: "var(--default-animation)",
+		_hover: {
+			color: "text",
+		},
+	}),
+};
+
 // Every circuit kept by the search and filters, a dot on the world: red when active, a ring otherwise
 export const CircuitsMap: FunctionComponent<TCircuitsMapProps> = ({
 	circuits,
@@ -422,228 +644,6 @@ export const CircuitsMap: FunctionComponent<TCircuitsMapProps> = ({
 
 		event.preventDefault();
 	}
-
-	const mapStyle = {
-		frame: css({
-			position: "relative",
-			overflow: "hidden",
-			"@supports (overflow: clip)": {
-				overflow: "clip",
-			},
-			// Tall on a phone, which shows part of the world at a time; the whole world on a computer
-			aspectRatio: "4 / 5",
-			backgroundColor: "surface",
-			borderTopWidth: "2px",
-			borderRightWidth: "2px",
-			borderColor: "line",
-			borderTopRightRadius: "2xl",
-			transition: "var(--default-animation)",
-			"&[aria-busy=true]": {
-				opacity: 0.5,
-			},
-			sm: {
-				aspectRatio: "1",
-			},
-			md: {
-				aspectRatio: "3 / 2",
-			},
-			lg: {
-				aspectRatio: "var(--world-ratio)",
-			},
-		}),
-		viewport: css({
-			position: "absolute",
-			inset: 0,
-			// Clipped rather than hidden, as the frame: focusing a circuit out of sight must not scroll the map away from its view
-			overflow: "hidden",
-			"@supports (overflow: clip)": {
-				overflow: "clip",
-			},
-			// The circuit chosen rises over the others, never over the legend, the zoom or its card
-			isolation: "isolate",
-			cursor: "grab",
-			userSelect: "none",
-			WebkitUserSelect: "none",
-			touchAction: "pan-y",
-			"&[data-zoomed=true]": {
-				touchAction: "none",
-			},
-			"&[data-dragging=true]": {
-				cursor: "grabbing",
-			},
-			_focusVisible: {
-				outline: "2px solid token(colors.accentText)",
-				outlineOffset: "-2px",
-			},
-		}),
-		stage: css({
-			position: "absolute",
-			top: 0,
-			left: 0,
-			transformOrigin: "0 0",
-			transform:
-				"translate(calc(var(--map-x) * 1px), calc(var(--map-y) * 1px)) scale(var(--map-scale))",
-			"[data-animated=true] &": {
-				transition: `transform ${ZOOM_ANIMATION_MS}ms ease`,
-			},
-		}),
-		land: css({
-			fill: "surfaceMuted",
-		}),
-		borders: css({
-			fill: "none",
-			stroke: "line",
-			// A hairline whatever the zoom
-			strokeWidth: "calc(1px / var(--map-scale))",
-			strokeLinejoin: "round",
-		}),
-		point: css({
-			"--point-fill": "token(colors.surface)",
-			"--point-inner": "0 0 #0000",
-			"--point-outline": "0 0 #0000",
-			position: "absolute",
-			left: "calc((var(--map-x) + var(--point-x) * var(--map-scale) + var(--spread-x)) * 1px)",
-			top: "calc((var(--map-y) + var(--point-y) * var(--map-scale) + var(--spread-y)) * 1px)",
-			display: "grid",
-			placeItems: "center",
-			// Wide enough for a finger, the dot itself smaller
-			width: 6,
-			height: 6,
-			translate: "-50% -50%",
-			borderRadius: "full",
-			cursor: "pointer",
-			WebkitTapHighlightColor: "transparent",
-			_before: {
-				content: "\"\"",
-				width: 2.5,
-				height: 2.5,
-				backgroundColor: "var(--point-fill)",
-				borderRadius: "full",
-				// A ring of the sea keeps a dot apart from the land and from the dots under it
-				boxShadow:
-					"var(--point-inner), 0 0 0 2px token(colors.surface), var(--point-outline)",
-				transition: "var(--default-animation)",
-			},
-			"&[data-active=true]": {
-				"--point-fill": "token(colors.accent)",
-			},
-			"&[data-active=false]": {
-				"--point-inner": "inset 0 0 0 2px token(colors.textMuted)",
-			},
-			"&:hover::before, &:focus-visible::before": {
-				transform: "scale(1.4)",
-			},
-			_focusVisible: {
-				outline: "none",
-			},
-			"&[aria-pressed=true]": {
-				"--point-outline": "0 0 0 4px token(colors.text)",
-				zIndex: 1,
-			},
-			"&[aria-pressed=true]::before": {
-				transform: "scale(1.4)",
-			},
-			"[data-animated=true] &": {
-				transition: `left ${ZOOM_ANIMATION_MS}ms ease, top ${ZOOM_ANIMATION_MS}ms ease`,
-			},
-		}),
-		legend: css({
-			position: "absolute",
-			top: 3,
-			left: 3,
-			display: "flex",
-			gap: 3,
-			paddingY: 1,
-			paddingX: 2,
-			color: "textMuted",
-			textStyle: "label",
-			backgroundColor: "color-mix(in srgb, token(colors.surface) 85%, transparent)",
-			borderRadius: "md",
-			pointerEvents: "none",
-		}),
-		legendItem: css({
-			display: "flex",
-			alignItems: "center",
-			gap: 1.5,
-			_before: {
-				content: "\"\"",
-				width: 2.5,
-				height: 2.5,
-				borderRadius: "full",
-			},
-			"&[data-active=true]::before": {
-				backgroundColor: "accent",
-			},
-			"&[data-active=false]::before": {
-				boxShadow: "inset 0 0 0 2px token(colors.textMuted)",
-			},
-		}),
-		zoom: css({
-			position: "absolute",
-			top: 3,
-			right: 3,
-			display: "grid",
-			gap: 1,
-			padding: 1,
-			backgroundColor: "surface",
-			borderWidth: "1px",
-			borderColor: "line",
-			borderRadius: "md",
-		}),
-		zoomButton: css({
-			display: "grid",
-			placeItems: "center",
-			width: 8,
-			height: 8,
-			color: "textMuted",
-			fontSize: 18,
-			borderRadius: "sm",
-			cursor: "pointer",
-			transition: "var(--default-animation)",
-			_hover: {
-				color: "text",
-				backgroundColor: "surfaceMuted",
-			},
-			_disabled: {
-				opacity: 0.4,
-				cursor: "default",
-				pointerEvents: "none",
-			},
-		}),
-		dock: css({
-			position: "absolute",
-			bottom: 3,
-			left: 3,
-			width: "10.5rem",
-			md: {
-				width: "13rem",
-			},
-			lg: {
-				width: "15rem",
-			},
-		}),
-		close: css({
-			position: "absolute",
-			zIndex: 1,
-			top: 2,
-			right: 2,
-			display: "grid",
-			placeItems: "center",
-			width: 7,
-			height: 7,
-			color: "textMuted",
-			fontSize: 16,
-			backgroundColor: "surface",
-			borderWidth: "1px",
-			borderColor: "line",
-			borderRadius: "full",
-			cursor: "pointer",
-			transition: "var(--default-animation)",
-			_hover: {
-				color: "text",
-			},
-		}),
-	};
 
 	return (
 		<div
