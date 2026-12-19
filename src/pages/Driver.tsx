@@ -234,8 +234,8 @@ export const Driver: FunctionComponent = () => {
 							>
 								Photo
 							</a>
-							{avatarCredit.author && ` · ${avatarCredit.author}`}
-							{" · "}
+							{avatarCredit.author && ` | ${avatarCredit.author}`}
+							{" | "}
 							{avatarCredit.licenseUrl ? (
 								<a
 									href={avatarCredit.licenseUrl}
@@ -255,7 +255,7 @@ export const Driver: FunctionComponent = () => {
 					</h1>
 					{(identity.length > 0 || wikipediaUrl) && (
 						<div className={css(driverPageStyle.driverIdentity)}>
-							{identity.length > 0 && <p>{identity.join(" · ")}</p>}
+							{identity.length > 0 && <p>{identity.join(" | ")}</p>}
 							{wikipediaUrl && (
 								<a
 									href={wikipediaUrl}

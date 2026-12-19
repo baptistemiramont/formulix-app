@@ -29,7 +29,7 @@ export const CircuitCard: FunctionComponent<TCircuitCardProps> = ({
 			badge={layoutUrl ? flag : undefined}
 			linkPath="/circuits/$circuitSlug"
 			linkParams={{ circuitSlug: slug }}
-			subtitle={`${locality} · ${formatSeasons(circuit)}`}
+			subtitle={`${locality} | ${formatSeasons(circuit)}`}
 		/>
 	);
 };

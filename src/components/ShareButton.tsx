@@ -58,7 +58,7 @@ export const ShareButton: FunctionComponent<TShareButtonProps> = ({
 
 		if (navigator.share) {
 			try {
-				await navigator.share({ title: `${title} · Formulix`, url });
+				await navigator.share({ title: `${title} | Formulix`, url });
 			} catch {
 				// Closed without sharing
 			}

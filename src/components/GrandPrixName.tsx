@@ -57,7 +57,7 @@ export const GrandPrixName: FunctionComponent<{
 				{name}
 			</NameLink>
 			<span className={grandPrixNameStyle.caption}>
-				{withSeason ? `${season} · ${circuit.name}` : circuit.name}
+				{withSeason ? `${season} | ${circuit.name}` : circuit.name}
 			</span>
 		</span>
 	</span>

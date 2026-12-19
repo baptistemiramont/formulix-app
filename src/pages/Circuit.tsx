@@ -222,7 +222,7 @@ export const Circuit: FunctionComponent = () => {
 					<p className={css(circuitPageStyle.circuitLocation)}>
 						{locality}, {country}
 					</p>
-					{hasSeveralNames && <p>{grandPrixNames.join(" · ")}</p>}
+					{hasSeveralNames && <p>{grandPrixNames.join(" | ")}</p>}
 					<ShareButton title={name} />
 				</div>
 				<ul className={css(circuitPageStyle.circuitStatList)}>
