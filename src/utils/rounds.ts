@@ -100,7 +100,7 @@ export function findLastRaced(afterRounds: (TAfterRound | null)[]): number {
 }
 
 export function formatRound({ round, name }: TRound): string {
-	return name ? `Round ${round} · ${name}` : `Round ${round}`;
+	return name ? `Round ${round} | ${name}` : `Round ${round}`;
 }
 
 // Shared fastest laps and shared cars left fractions of a point in the 1950s

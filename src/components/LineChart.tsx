@@ -28,7 +28,7 @@ type TLineChartProps = {
 	yTicks: number[];
 	// Positions read downwards: 1 at the top
 	isInverted?: boolean;
-	// What the point under the pointer is, such as "Start 150 · 2012"
+	// What the point under the pointer is, such as "GP start 150" or a season
 	describePoint: (index: number) => ReactNode;
 	formatValue?: (value: number) => string;
 };

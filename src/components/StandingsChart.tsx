@@ -522,7 +522,7 @@ export const StandingsChart: FunctionComponent<TStandingsChartProps> = ({
 					>
 						<p className={chartStyle.tooltipLabel}>
 							{activeSeason}
-							{activeSeasonName && ` · ${activeSeasonName}`}
+							{activeSeasonName && ` | ${activeSeasonName}`}
 						</p>
 						{activeStanding ? (
 							<>

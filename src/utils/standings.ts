@@ -124,7 +124,7 @@ export function formatPosition({
 }
 
 export function formatPointsAndWins({ points, wins }: TStanding): string {
-	return `${points} pts · ${formatWins(wins)}`;
+	return `${points} pts | ${formatWins(wins)}`;
 }
 
 // In a column a few characters wide: NC when not classified, EX when excluded
